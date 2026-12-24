@@ -106,7 +106,7 @@
 // Next workout until Finish gives it a date, then under Past workouts with the numbers they typed. Workout #1 is plain HTML above.
 const PLANS = [
   { n: 2, title: "Workout #2: upper body",
-    note: "Do the whole list 3 times (3 rounds). Goals are for one round. Rest about 1 minute between moves.",
+    note: "Do the whole list once (1 round). Rest about 1 minute between moves.",
     tips: "Warm-up (3 min): arm circles, shoulder rolls, wall push-ups.<br>You need the door bar, a sturdy chair and a towel.<br>Dad's right arm: stop or skip a move if it hurts.",
     moves: [ // name, Dad's goal, Addie's goal, how to do it
     ["Push-ups", "10", "5", "Dad: full push-ups. Addie: on knees or against a wall."],
@@ -114,7 +114,7 @@ const PLANS = [
     ["Chair dips", "8", "20", "Hands on the chair behind you, bend your elbows, push back up."],
     ["Hand press", "10", "10", "Same as last time."],
     ["Bar hang", "15 s", "15 s", "Hang from the door bar with straight arms."],
-    ["Pike push-ups", "5", "5", "Hips up high like an upside-down V, lower your head toward the floor. Addie: hands on a chair."],
+    ["Pike push-ups", "5", "5", "Hands on the floor, hips up high like an upside-down V, lower your head toward the floor. Easier (Addie): kneel on a sturdy chair or couch with your hands on the floor and hips above your shoulders."],
     ["Towel door rows", "8", "8", "Loop a towel around the knob of a firmly shut door, lean back, pull yourself in."],
     ["Towel bicep curls", "8 per arm", "8 per arm", "Sit, loop a towel under one foot, curl it up with your arm while your leg pushes down."],
     ["Y-T-W raises", "5 of each", "5 of each", "Lie face down, lift your arms into a Y, then a T, then a W."],
@@ -193,7 +193,7 @@ function draw() {
   if (!next.length) nx.append(el("p", "note", "Nothing planned yet."));
   next.forEach((p) => {
     nx.append(el("h3", "wk", p.title), el("p", "note", p.note),
-      el("p", "note", edit ? "Type what you really did in the boxes, like 10, 8, 6. Tap a move to see how to do it." : "Tap a move to see how to do it."), table(p, false));
+      el("p", "note", edit ? "Type what you really did in the boxes. Tap a move to see how to do it." : "Tap a move to see how to do it."), table(p, false));
     const d = el("details", "note"); d.style.marginTop = "10px"; d.innerHTML = "<summary>Warm-up and tips</summary>" + p.tips; nx.append(d);
   });
   PLANS.filter(isDone).forEach((p) => {
