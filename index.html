@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Workouts: Dad + Addie</title>
+<style>
+  :root { --green:#0B5D1E; --dark:#06401A; --tile:#137A2C; --gold:#F2C400; --white:#fff; --muted:#B8D8BF; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--dark); color:var(--white); font-family:Roboto,"Noto Sans",Arial,sans-serif; padding:16px 12px 100px; }
+  h1 { color:var(--gold); font-size:24px; margin:4px 0 2px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:16px; }
+  h2 { font-size:18px; margin:20px 0 4px; }
+  .note { color:var(--muted); font-size:13px; margin:0 0 8px; }
+  table { width:100%; border-collapse:collapse; background:var(--green); border-radius:12px; overflow:hidden; font-size:15px; }
+  th { background:var(--tile); color:var(--gold); text-align:left; padding:8px; font-weight:500; }
+  td { padding:8px; border-top:1px solid rgba(255,255,255,.12); vertical-align:top; }
+  td.goal { color:var(--muted); white-space:nowrap; }
+  .share { position:fixed; right:16px; bottom:16px; height:56px; padding:0 24px; border-radius:28px; border:none;
+    background:var(--gold); color:var(--dark); font-size:17px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+  .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#222; padding:8px 14px; border-radius:8px; font-size:14px; display:none; }
+</style>
+</head>
+<body>
+<h1>🏋️ Workouts</h1>
+<div class="sub">Dad + Addie</div>
+
+<!-- Newest workout first. Add a new section above this line for each workout. -->
+<h2>Workout #1 (December 2026)</h2>
+<p class="note">Time goals were planned but mostly not used, so the numbers are what each of us did.<br>Dad's right arm was strained, so he favored his left on pull-ups and the hang.</p>
+<table>
+  <tr><th>Move</th><th>Goal</th><th>Dad</th><th>Addie</th></tr>
+  <tr><td>Plank</td><td class="goal">45 s</td><td>69 s</td><td>3 s</td></tr>
+  <tr><td>Wall sit</td><td class="goal">1 min</td><td>1 min</td><td>part of a minute</td></tr>
+  <tr><td>Regular crunches</td><td class="goal">–</td><td>9</td><td>–</td></tr>
+  <tr><td>Reverse crunches</td><td class="goal">–</td><td>20</td><td>–</td></tr>
+  <tr><td>Bicycle crunches</td><td class="goal">–</td><td>24</td><td>–</td></tr>
+  <tr><td>Squats</td><td class="goal">30 s</td><td>18</td><td>not counted</td></tr>
+  <tr><td>Push-ups</td><td class="goal">20 s</td><td>10</td><td>a few knee push-ups</td></tr>
+  <tr><td>Pull-ups (jump-assisted)</td><td class="goal">20 s</td><td>8</td><td>12</td></tr>
+  <tr><td>Bar hang</td><td class="goal">–</td><td>15 s</td><td>15 s</td></tr>
+  <tr><td>Calf raises</td><td class="goal">3 min</td><td>28 reps + 41 s hold</td><td>50 reps + 30 s hold</td></tr>
+  <tr><td>Lunges</td><td class="goal">45 s</td><td>38</td><td>22</td></tr>
+  <tr><td>Chair dips</td><td class="goal">30 s</td><td>8</td><td>20</td></tr>
+  <tr><td>Step-ups</td><td class="goal">45 s</td><td>10 per leg</td><td>10 per leg</td></tr>
+  <tr><td>Hand press</td><td class="goal">–</td><td>done</td><td>done</td></tr>
+</table>
+
+<button class="share" id="share">Share</button>
+<div class="toast" id="toast"></div>
+<script>
+  const url = location.href.split("#")[0];
+  const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; setTimeout(() => el.style.display = "none", 2500); };
+  document.getElementById("share").onclick = async () => {
+    if (navigator.share) { try { await navigator.share({ title: "Our workouts", text: "Our workout records:", url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link:", url); }
+  };
+</script>
+</body>
+</html>
