@@ -6,67 +6,69 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Workouts: Dad + Addie</title>
 <style>
-  :root { --green:#0B5D1E; --dark:#06401A; --tile:#137A2C; --gold:#F2C400; --white:#fff; --muted:#B8D8BF; }
+  :root { --green:#0B5D1E; --dark:#06401A; --tile:#137A2C; --gold:#F2C400; --cream:#FFF6D0; --ink:#2B2400; --white:#fff; --muted:#B8D8BF; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--dark); color:var(--white); font-family:Roboto,"Noto Sans",Arial,sans-serif; padding:16px 12px 100px; }
-  h1 { color:var(--gold); font-size:24px; margin:4px 0 2px; }
-  .sub { color:var(--muted); font-size:14px; margin-bottom:16px; }
-  h2 { font-size:18px; margin:20px 0 4px; }
-  .note { color:var(--muted); font-size:13px; margin:0 0 8px; }
-  table { width:100%; border-collapse:collapse; background:var(--green); border-radius:12px; overflow:hidden; font-size:15px; }
-  th { background:var(--tile); color:var(--gold); text-align:left; padding:8px; font-weight:500; }
-  td { padding:8px; border-top:1px solid rgba(255,255,255,.12); vertical-align:top; }
-  h3 { color:var(--gold); font-size:16px; margin:16px 0 6px; font-weight:500; }
-  .mv { cursor:pointer; }
-  .mv button { all:unset; cursor:pointer; }
-  .mv button:focus-visible { outline:2px solid var(--gold); }
-  .mv button::before { content:"▸ "; color:var(--gold); }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  h1 { color:var(--gold); font-size:24px; margin:0; }
+  .sub { color:var(--muted); font-size:14px; }
+  section { border-radius:16px; overflow:hidden; margin-bottom:22px; }
+  section > h2 { font-size:19px; margin:0; padding:11px 14px; }
+  .in { padding:10px 10px 14px; }
+  h3.wk { font-size:17px; margin:4px 4px 6px; }
+  h4 { font-size:15px; margin:14px 4px 6px; font-weight:500; }
+  .note { font-size:13px; margin:0 4px 8px; }
+  table { width:100%; border-collapse:collapse; border-radius:12px; overflow:hidden; font-size:15px; }
+  th { text-align:left; padding:8px; font-weight:600; }
+  td { padding:8px; vertical-align:top; }
+  /* Next workout = gold, Past workouts = green (his ask 2026-12-24) */
+  .next { background:var(--cream); color:var(--ink); }
+  .next > h2 { background:var(--gold); color:var(--dark); }
+  .next table { background:#fff; }
+  .next th { background:#FFE680; }
+  .next td { border-top:1px solid #EADFA8; }
+  .next .note { color:#6B5B10; }
+  .past { background:var(--green); }
+  .past > h2 { background:var(--tile); color:#fff; }
+  .past table { background:var(--dark); }
+  .past th { color:var(--gold); }
+  .past td { border-top:1px solid rgba(255,255,255,.12); }
+  .past .note { color:var(--muted); }
+  .past h4, .past h3.wk { color:var(--gold); }
+  .past .wkbox + .wkbox { margin-top:22px; padding-top:14px; border-top:2px solid var(--tile); }
+  .mv button { all:unset; cursor:pointer; padding:2px 0; }
+  .mv button:focus-visible { outline:2px solid #B08E00; }
+  .mv button::before { content:"▸ "; color:#B08E00; }
   .mv button[aria-expanded="true"]::before { content:"▾ "; }
-  .how td { border-top:none; color:var(--muted); font-size:14px; padding-top:0; }
-  .grp td { background:var(--tile); color:var(--gold); font-weight:500; }
-  summary { cursor:pointer; padding:6px 0; }
-  .share { position:fixed; right:16px; bottom:16px; height:56px; padding:0 24px; border-radius:28px; border:none;
-    background:var(--gold); color:var(--dark); font-size:17px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.4); }
-  .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#222; padding:8px 14px; border-radius:8px; font-size:14px; display:none; }
+  tr.how td { border-top:none; padding-top:0; font-size:14px; color:#6B5B10; }
+  .past tr.how td { color:var(--muted); }
+  .who { width:29%; }
+  .goal { display:block; font-weight:600; }
+  .did { display:block; width:100%; margin-top:5px; height:38px; padding:0 8px; font:inherit; font-size:16px; color:var(--ink); background:#FFFBEA; border:1px solid #C9B65A; border-radius:8px; }
+  .did.wait { border-color:#D98200; } .did.ok { border-color:#137A2C; border-width:2px; } .did.bad { border-color:#C62828; border-width:2px; }
+  .st { display:block; font-size:12px; min-height:15px; } .st.ok { color:#137A2C; } .st.bad { color:#C62828; }
+  .got { display:block; font-size:13px; color:#137A2C; }
+  .btn { height:44px; padding:0 18px; border-radius:22px; border:none; background:var(--gold); color:var(--dark); font:600 16px Roboto,Arial,sans-serif; }
+  .btn.quiet { background:transparent; color:inherit; border:1px solid currentColor; }
+  #finish { position:fixed; right:16px; bottom:16px; height:56px; padding:0 24px; border-radius:28px; font-size:17px; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+  .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#222; color:#fff; padding:8px 14px; border-radius:8px; font-size:14px; display:none; width:max-content; max-width:90%; }
+  dialog { border:none; border-radius:16px; padding:18px; width:min(320px,90%); color:var(--ink); background:var(--cream); }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  dialog input { width:100%; height:46px; font:inherit; font-size:17px; padding:0 10px; margin:10px 0 16px; border:1px solid #C9B65A; border-radius:8px; }
+  dialog .row { display:flex; justify-content:space-between; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<h1>🏋️ Workouts</h1>
-<div class="sub">Dad + Addie</div>
+<div class="top"><div><h1>🏋️ Workouts</h1><div class="sub">Dad + Addie</div></div>
+<button class="btn" id="share" hidden>Share</button></div>
 
-<!-- Newest workout first. Add a new section above this line for each workout. -->
-<h2>Workout #2: upper body (next up)</h2>
-<p class="note">Do the whole list 3 times (3 rounds). Numbers are for one round. Rest about 1 minute between moves.</p>
-<p class="note">Tap a move to see how to do it.</p>
-<table>
-  <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Push-ups</button></td><td>10</td><td>5</td></tr>
-  <tr class="how" hidden><td colspan="3">Dad: full push-ups. Addie: on knees or against a wall.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Pull-ups (jump-assisted)</button></td><td>8</td><td>12</td></tr>
-  <tr class="how" hidden><td colspan="3">On the door bar, feet help with a jump.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Chair dips</button></td><td>8</td><td>20</td></tr>
-  <tr class="how" hidden><td colspan="3">Hands on the chair behind you, bend your elbows, push back up.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Hand press</button></td><td>10</td><td>10</td></tr>
-  <tr class="how" hidden><td colspan="3">Same as last time.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Bar hang</button></td><td>15 s</td><td>15 s</td></tr>
-  <tr class="how" hidden><td colspan="3">Hang from the door bar with straight arms.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Pike push-ups</button></td><td>5</td><td>5</td></tr>
-  <tr class="how" hidden><td colspan="3">Hips up high like an upside-down V, lower your head toward the floor. Addie: hands on a chair.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Towel door rows</button></td><td>8</td><td>8</td></tr>
-  <tr class="how" hidden><td colspan="3">Loop a towel around the knob of a firmly shut door, lean back, pull yourself in.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Towel bicep curls</button></td><td>8 per arm</td><td>8 per arm</td></tr>
-  <tr class="how" hidden><td colspan="3">Sit, loop a towel under one foot, curl it up with your arm while your leg pushes down.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Y-T-W raises</button></td><td>5 of each</td><td>5 of each</td></tr>
-  <tr class="how" hidden><td colspan="3">Lie face down, lift your arms into a Y, then a T, then a W.</td></tr>
-  <tr class="mv"><td><button type="button" aria-expanded="false">Shoulder taps</button></td><td>10 per side</td><td>6 per side</td></tr>
-  <tr class="how" hidden><td colspan="3">In push-up position, tap each shoulder with the opposite hand. Addie: on knees.</td></tr>
-</table>
-<details class="note" style="margin-top:8px"><summary>Warm-up and tips</summary>
-Warm-up (3 min): arm circles, shoulder rolls, wall push-ups.<br>You need the door bar, a sturdy chair and a towel.<br>Dad's right arm: stop or skip a move if it hurts.</details>
-
-<h2>Workout #1 (December 22, 2026)</h2>
+<section class="next" id="next"><h2>Next workout</h2><div class="in" id="nextIn"></div></section>
+<section class="past"><h2>Past workouts</h2><div class="in"><div id="pastIn"></div>
+<div class="wkbox">
+<h3 class="wk">Workout #1 (December 22, 2026)</h3>
 <p class="note">Dad's right arm was strained, so he favored his left on pull-ups and the hang.</p>
-<h3>💪 Upper body</h3>
+<h4>💪 Upper body</h4>
 <table>
   <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
   <tr><td>Push-ups</td><td>10</td><td>a few knee push-ups</td></tr>
@@ -75,7 +77,7 @@ Warm-up (3 min): arm circles, shoulder rolls, wall push-ups.<br>You need the doo
   <tr><td>Chair dips</td><td>8</td><td>20</td></tr>
   <tr><td>Hand press</td><td>done</td><td>done</td></tr>
 </table>
-<h3>🔥 Core</h3>
+<h4>🔥 Core</h4>
 <table>
   <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
   <tr><td>Plank</td><td>69 s</td><td>3 s</td></tr>
@@ -83,7 +85,7 @@ Warm-up (3 min): arm circles, shoulder rolls, wall push-ups.<br>You need the doo
   <tr><td>Reverse crunches</td><td>20</td><td>–</td></tr>
   <tr><td>Bicycle crunches</td><td>24</td><td>–</td></tr>
 </table>
-<h3>🦵 Lower body</h3>
+<h4>🦵 Lower body</h4>
 <table>
   <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
   <tr><td>Wall sit</td><td>1 min</td><td>part of a minute</td></tr>
@@ -92,23 +94,168 @@ Warm-up (3 min): arm circles, shoulder rolls, wall push-ups.<br>You need the doo
   <tr><td>Step-ups</td><td>10 per leg</td><td>10 per leg</td></tr>
   <tr><td>Calf raises</td><td>28 reps + 41 s hold</td><td>50 reps + 30 s hold</td></tr>
 </table>
+</div>
+</div></section>
 
-
-<button class="share" id="share" style="display:none">Share</button>
-<div class="toast" id="toast"></div>
+<button class="btn" id="finish" hidden>Finish workout</button>
+<dialog id="dlg"><b>What day did you do it?</b><input type="date" id="day"><div class="row">
+<button class="btn quiet" id="no">Cancel</button><button class="btn" id="yes">Finish</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
 <script>
-  // Share shows only when opened from the Allah Mode tile (?app=1), never for people who open the shared link (his ask 2026-12-24)
-  const url = location.origin + location.pathname;
-  if (new URLSearchParams(location.search).get("app") === "1") document.getElementById("share").style.display = "";
-  document.querySelectorAll(".mv").forEach((r) => r.onclick = () => {
-    const how = r.nextElementSibling; how.hidden = !how.hidden;
-    r.querySelector("button").setAttribute("aria-expanded", String(!how.hidden));
+// A new planned workout: add it to PLANS (newest first) + `insert into workouts (n) values (N)` in the database. It shows under
+// Next workout until Finish gives it a date, then under Past workouts with the numbers they typed. Workout #1 is plain HTML above.
+const PLANS = [
+  { n: 2, title: "Workout #2: upper body",
+    note: "Do the whole list 3 times (3 rounds). Goals are for one round. Rest about 1 minute between moves.",
+    tips: "Warm-up (3 min): arm circles, shoulder rolls, wall push-ups.<br>You need the door bar, a sturdy chair and a towel.<br>Dad's right arm: stop or skip a move if it hurts.",
+    moves: [ // name, Dad's goal, Addie's goal, how to do it
+    ["Push-ups", "10", "5", "Dad: full push-ups. Addie: on knees or against a wall."],
+    ["Pull-ups (jump-assisted)", "8", "12", "On the door bar, feet help with a jump."],
+    ["Chair dips", "8", "20", "Hands on the chair behind you, bend your elbows, push back up."],
+    ["Hand press", "10", "10", "Same as last time."],
+    ["Bar hang", "15 s", "15 s", "Hang from the door bar with straight arms."],
+    ["Pike push-ups", "5", "5", "Hips up high like an upside-down V, lower your head toward the floor. Addie: hands on a chair."],
+    ["Towel door rows", "8", "8", "Loop a towel around the knob of a firmly shut door, lean back, pull yourself in."],
+    ["Towel bicep curls", "8 per arm", "8 per arm", "Sit, loop a towel under one foot, curl it up with your arm while your leg pushes down."],
+    ["Y-T-W raises", "5 of each", "5 of each", "Lie face down, lift your arms into a Y, then a T, then a W."],
+    ["Shoulder taps", "10 per side", "6 per side", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."]
+  ] },
+];
+const API = "https://ovnycbmnplkdenlyylmf.supabase.co/functions/v1/workouts";
+const LIMIT = 5000;  // one save or load: usually under 1 s; first guess until there are real times
+const $ = (id) => document.getElementById(id);
+const app = new URLSearchParams(location.search).get("app") === "1";  // opened from the 🏋️ tile
+const key = new URLSearchParams(location.hash.slice(1)).get("k") || "";  // the private link's edit key; none = reading only
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let data = null, edit = false, loadBad = false;
+// Typed but not confirmed yet: kept on this phone until the database has it.
+let unsent = {}; try { unsent = JSON.parse(localStorage.getItem("workouts-unsent") || "{}"); } catch (e) {}
+const keep = () => { try { localStorage.setItem("workouts-unsent", JSON.stringify(unsent)); } catch (e) {} };
+let toastT; const toast = (t) => { $("toast").textContent = t; $("toast").style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => $("toast").style.display = "none", 3000); };
+
+async function once(body, ms, extra) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, ...body }), signal: c.signal, ...extra });
+    const out = await r.json();
+    if (!r.ok) throw Object.assign(new Error(out.error || "error " + r.status), { refused: r.status < 500 });
+    return out;
+  } finally { clearTimeout(t); }
+}
+async function netOk() {  // is the phone's own internet fine? (Google answers within 3 s)
+  if (!navigator.onLine) return false;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 3000);
+  try { await fetch("https://www.google.com/generate_204?" + Date.now(), { mode: "no-cors", cache: "no-store", signal: c.signal }); return true; }
+  catch (e) { return false; } finally { clearTimeout(t); }
+}
+// Late or failed: slow internet = "offline" (it waits for the internet); internet fine = one more try, then a real failure.
+async function ask(body) {
+  try { return await once(body, LIMIT); } catch (e) {
+    if (e.refused) throw e;
+    if (!await netOk()) throw Object.assign(new Error("no internet"), { offline: true });
+    return await once(body, LIMIT);
+  }
+}
+
+function table(p, past) {
+  const got = (data && data[p.n] && data[p.n].results) || {};
+  const t = el("table"), h = t.insertRow();
+  h.append(el("th", "", "Move"), el("th", "who", "Dad"), el("th", "who", "Addie"));
+  p.moves.forEach(([name, dad, addie, how]) => {
+    const r = t.insertRow(); r.className = "mv";
+    const b = el("button", "", name); b.type = "button"; b.setAttribute("aria-expanded", "false"); r.insertCell().append(b);
+    [["Dad", dad], ["Addie", addie]].forEach(([who, goal]) => {
+      const c = r.insertCell(), cell = name + "|" + who, id = p.n + "|" + cell, val = unsent[id] ?? got[cell] ?? "";
+      if (past) { c.textContent = val || "–"; return; }
+      c.append(el("span", "goal", goal));
+      if (!edit) { if (val) c.append(el("span", "got", "Did: " + val)); return; }
+      const i = el("input", "did"), s = el("span", "st"); i.value = val; i.placeholder = "did"; i.maxLength = 60; i.dataset.id = id;
+      i.setAttribute("aria-label", `${name}, what ${who} did`); i.enterKeyHint = "done";
+      i.oninput = () => { unsent[id] = i.value.trim(); keep(); mark(id, "wait", ""); };
+      i.onchange = () => flush();
+      i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); };
+      c.append(i, s);
+    });
+    const w = t.insertRow(); w.className = "how"; w.hidden = true; const d = w.insertCell(); d.colSpan = 3; d.textContent = how;
+    b.onclick = () => { w.hidden = !w.hidden; b.setAttribute("aria-expanded", String(!w.hidden)); };
   });
-  const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; setTimeout(() => el.style.display = "none", 2500); };
-  document.getElementById("share").onclick = async () => {
-    if (navigator.share) { try { await navigator.share({ title: "Our workouts", text: "Our workout records:", url }); } catch (e) {} return; }
-    try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link:", url); }
-  };
+  return t;
+}
+const mark = (id, cls, text) => { const i = [...document.querySelectorAll(".did")].find((x) => x.dataset.id === id); if (!i) return;
+  i.className = "did " + cls; i.nextSibling.className = "st " + cls; i.nextSibling.textContent = text; };
+
+const isDone = (p) => !!(data && data[p.n] && data[p.n].done_on);
+const dayText = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+function draw() {
+  const nx = $("nextIn"), ps = $("pastIn"); nx.replaceChildren(); ps.replaceChildren();
+  const next = PLANS.filter((p) => !isDone(p));
+  if (loadBad) { const b = el("button", "btn quiet", "Couldn't load the saved numbers. Try again"); b.onclick = load; nx.append(b); }
+  if (!next.length) nx.append(el("p", "note", "Nothing planned yet."));
+  next.forEach((p) => {
+    nx.append(el("h3", "wk", p.title), el("p", "note", p.note),
+      el("p", "note", edit ? "Type what you really did in the boxes, like 10, 8, 6. Tap a move to see how to do it." : "Tap a move to see how to do it."), table(p, false));
+    const d = el("details", "note"); d.style.marginTop = "10px"; d.innerHTML = "<summary>Warm-up and tips</summary>" + p.tips; nx.append(d);
+  });
+  PLANS.filter(isDone).forEach((p) => {
+    const b = el("div", "wkbox"); b.append(el("h3", "wk", `${p.title} (${dayText(data[p.n].done_on)})`), table(p, true));
+    if (edit && app) { const o = el("button", "btn quiet", "Change numbers"); o.style.marginTop = "10px"; o.onclick = () => finish(p.n, null); b.append(o); }
+    ps.append(b);
+  });
+  if (ps.children.length) ps.style.marginBottom = "22px";
+  $("finish").hidden = !(app && edit && next.length);
+  $("share").hidden = !(app && edit);
+  Object.keys(unsent).forEach((id) => mark(id, "wait", ""));
+}
+const typing = () => document.activeElement && document.activeElement.classList.contains("did");
+function take(out) { data = out.workouts; edit = out.edit; loadBad = false; }
+
+async function load() {
+  try { take(await ask({ action: "read" })); if (!typing()) draw(); flush(); }
+  catch (e) { if (!data) { loadBad = true; draw(); } else toast("Couldn't refresh the numbers"); }
+}
+
+let sending = null;
+function flush() { return sending || (sending = send().finally(() => { sending = null; })); }  // one save at a time, in order
+async function send() {
+  if (!key || !edit) return true;
+  const tried = {};
+  for (;;) {
+    const id = Object.keys(unsent).find((k) => tried[k] !== unsent[k]);
+    if (!id) return !Object.keys(unsent).length;
+    const value = tried[id] = unsent[id], cut = id.indexOf("|"), n = +id.slice(0, cut), cell = id.slice(cut + 1);
+    mark(id, "wait", "Saving…");
+    try {
+      const out = await ask({ action: "save", n, cell, value }); take(out);
+      if (unsent[id] === value) { delete unsent[id]; keep(); mark(id, "ok", "✓ Saved"); }
+    } catch (e) {
+      if (e.offline) { mark(id, "bad", "No internet: saves later"); return false; }
+      mark(id, "bad", "Not saved");
+      once({ action: "failed", n, note: `${cell.replace("|", ", ")}: ${e.message}` }, LIMIT).catch(() => {});
+      return false;
+    }
+  }
+}
+
+async function finish(n, date) {
+  if (!await flush() ) { toast("Some numbers aren't saved yet. Try again in a moment."); return; }
+  try { take(await ask({ action: "finish", n, date })); draw(); toast(date ? "Moved to Past workouts" : "Open again under Next workout"); if (!date) scrollTo(0, 0); }
+  catch (e) {
+    toast(e.offline ? "No internet. Try again when it's back." : "Not saved. Try again.");
+    if (!e.offline) once({ action: "failed", n, note: "Finish: " + e.message }, LIMIT).catch(() => {});
+  }
+}
+$("finish").onclick = () => { const d = new Date(); $("day").value = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-"); $("dlg").showModal(); };
+$("no").onclick = () => $("dlg").close();
+$("yes").onclick = () => { if (!$("day").value) return; $("dlg").close(); finish(PLANS.filter((p) => !isDone(p))[0].n, $("day").value); };
+// Share (only from the app) sends the private link, so Addie can type too.
+$("share").onclick = async () => {
+  const url = location.origin + location.pathname + "#k=" + key;
+  if (navigator.share) { try { await navigator.share({ title: "Our workouts", text: "Our workouts:", url }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link:", url); }
+};
+addEventListener("online", () => data ? flush() : load());
+document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); else load(); });  // back on the page = the other phone's numbers too
+draw(); load();
 </script>
 </body>
 </html>
