@@ -17,7 +17,14 @@
   th { background:var(--tile); color:var(--gold); text-align:left; padding:8px; font-weight:500; }
   td { padding:8px; border-top:1px solid rgba(255,255,255,.12); vertical-align:top; }
   h3 { color:var(--gold); font-size:16px; margin:16px 0 6px; font-weight:500; }
-  .new { color:var(--dark); background:var(--gold); border-radius:6px; padding:1px 5px; font-size:11px; font-weight:600; }
+  .mv { cursor:pointer; }
+  .mv button { all:unset; cursor:pointer; }
+  .mv button:focus-visible { outline:2px solid var(--gold); }
+  .mv button::before { content:"▸ "; color:var(--gold); }
+  .mv button[aria-expanded="true"]::before { content:"▾ "; }
+  .how td { border-top:none; color:var(--muted); font-size:14px; padding-top:0; }
+  .grp td { background:var(--tile); color:var(--gold); font-weight:500; }
+  summary { cursor:pointer; padding:6px 0; }
   .share { position:fixed; right:16px; bottom:16px; height:56px; padding:0 24px; border-radius:28px; border:none;
     background:var(--gold); color:var(--dark); font-size:17px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.4); }
   .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#222; padding:8px 14px; border-radius:8px; font-size:14px; display:none; }
@@ -29,22 +36,34 @@
 
 <!-- Newest workout first. Add a new section above this line for each workout. -->
 <h2>Workout #2: upper body (next up)</h2>
-<p class="note">3 rounds, about 1 minute of rest between moves. You only need the door bar, a sturdy chair and a towel.</p>
-<p class="note">Warm-up (3 min): arm circles, shoulder rolls, wall push-ups.</p>
+<p class="note">Do the whole list 3 times (3 rounds). Numbers are for one round. Rest about 1 minute between moves.</p>
+<p class="note">Tap a move to see how to do it.</p>
 <table>
-  <tr><th style="width:38%">Move</th><th>How</th></tr>
-  <tr><td>Push-ups</td><td>Dad: full. Addie: on knees or against a wall.</td></tr>
-  <tr><td>Pull-ups (jump-assisted)</td><td>On the door bar, feet help with a jump.</td></tr>
-  <tr><td>Pike push-ups <span class="new">NEW</span></td><td>Hips up high like an upside-down V, lower your head toward the floor. Addie: hands on a chair.</td></tr>
-  <tr><td>Towel door rows <span class="new">NEW</span></td><td>Loop a towel around the knob of a firmly shut door, lean back, pull yourself in.</td></tr>
-  <tr><td>Chair dips</td><td>Hands on the chair behind you, bend your elbows, push back up.</td></tr>
-  <tr><td>Towel leg curls <span class="new">NEW</span></td><td>Sit, loop a towel under one foot, curl it up while your leg pushes down.</td></tr>
-  <tr><td>Hand press</td><td>Same as last time.</td></tr>
-  <tr><td>Y-T-W raises <span class="new">NEW</span></td><td>Lie face down, lift your arms into a Y, then a T, then a W.</td></tr>
-  <tr><td>Shoulder taps <span class="new">NEW</span></td><td>In push-up position, tap each shoulder with the opposite hand. Addie: on knees.</td></tr>
-  <tr><td>Bar hang</td><td>Last move of each round.</td></tr>
+  <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Push-ups</button></td><td>6</td><td>5</td></tr>
+  <tr class="how" hidden><td colspan="3">Dad: full push-ups. Addie: on knees or against a wall.</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Pull-ups (jump-assisted)</button></td><td>4</td><td>6</td></tr>
+  <tr class="how" hidden><td colspan="3">On the door bar, feet help with a jump.</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Chair dips</button></td><td>5</td><td>10</td></tr>
+  <tr class="how" hidden><td colspan="3">Hands on the chair behind you, bend your elbows, push back up.</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Hand press</button></td><td>10</td><td>10</td></tr>
+  <tr class="how" hidden><td colspan="3">Same as last time.</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Bar hang</button></td><td>10 s</td><td>10 s</td></tr>
+  <tr class="how" hidden><td colspan="3">Hang from the door bar with straight arms.</td></tr>
+  <tr class="grp"><td colspan="3">New moves</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Pike push-ups</button></td><td>5</td><td>5</td></tr>
+  <tr class="how" hidden><td colspan="3">Hips up high like an upside-down V, lower your head toward the floor. Addie: hands on a chair.</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Towel door rows</button></td><td>8</td><td>8</td></tr>
+  <tr class="how" hidden><td colspan="3">Loop a towel around the knob of a firmly shut door, lean back, pull yourself in.</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Towel leg curls</button></td><td>8 per arm</td><td>8 per arm</td></tr>
+  <tr class="how" hidden><td colspan="3">Sit, loop a towel under one foot, curl it up while your leg pushes down.</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Y-T-W raises</button></td><td>5 of each</td><td>5 of each</td></tr>
+  <tr class="how" hidden><td colspan="3">Lie face down, lift your arms into a Y, then a T, then a W.</td></tr>
+  <tr class="mv"><td><button type="button" aria-expanded="false">Shoulder taps</button></td><td>10 per side</td><td>6 per side</td></tr>
+  <tr class="how" hidden><td colspan="3">In push-up position, tap each shoulder with the opposite hand. Addie: on knees.</td></tr>
 </table>
-<p class="note" style="margin-top:8px">Dad's right arm: stop or skip a move if it hurts.</p>
+<details class="note" style="margin-top:8px"><summary>Warm-up and tips</summary>
+Warm-up (3 min): arm circles, shoulder rolls, wall push-ups.<br>You need the door bar, a sturdy chair and a towel.<br>Dad's right arm: stop or skip a move if it hurts.</details>
 
 <h2>Workout #1 (December 22, 2026)</h2>
 <p class="note">Dad's right arm was strained, so he favored his left on pull-ups and the hang.</p>
@@ -82,6 +101,10 @@
   // Share shows only when opened from the Allah Mode tile (?app=1), never for people who open the shared link (his ask 2026-12-24)
   const url = location.origin + location.pathname;
   if (new URLSearchParams(location.search).get("app") === "1") document.getElementById("share").style.display = "";
+  document.querySelectorAll(".mv").forEach((r) => r.onclick = () => {
+    const how = r.nextElementSibling; how.hidden = !how.hidden;
+    r.querySelector("button").setAttribute("aria-expanded", String(!how.hidden));
+  });
   const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; setTimeout(() => el.style.display = "none", 2500); };
   document.getElementById("share").onclick = async () => {
     if (navigator.share) { try { await navigator.share({ title: "Our workouts", text: "Our workout records:", url }); } catch (e) {} return; }
