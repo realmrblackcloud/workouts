@@ -16,7 +16,7 @@
   table { width:100%; border-collapse:collapse; background:var(--green); border-radius:12px; overflow:hidden; font-size:15px; }
   th { background:var(--tile); color:var(--gold); text-align:left; padding:8px; font-weight:500; }
   td { padding:8px; border-top:1px solid rgba(255,255,255,.12); vertical-align:top; }
-  td.goal { color:var(--muted); white-space:nowrap; }
+  h3 { color:var(--gold); font-size:16px; margin:16px 0 6px; font-weight:500; }
   .share { position:fixed; right:16px; bottom:16px; height:56px; padding:0 24px; border-radius:28px; border:none;
     background:var(--gold); color:var(--dark); font-size:17px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.4); }
   .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#222; padding:8px 14px; border-radius:8px; font-size:14px; display:none; }
@@ -28,24 +28,34 @@
 
 <!-- Newest workout first. Add a new section above this line for each workout. -->
 <h2>Workout #1 (December 2026)</h2>
-<p class="note">Time goals were planned but mostly not used, so the numbers are what each of us did.<br>Dad's right arm was strained, so he favored his left on pull-ups and the hang.</p>
+<p class="note">Dad's right arm was strained, so he favored his left on pull-ups and the hang.</p>
+<h3>💪 Upper body</h3>
 <table>
-  <tr><th>Move</th><th>Goal</th><th>Dad</th><th>Addie</th></tr>
-  <tr><td>Plank</td><td class="goal">45 s</td><td>69 s</td><td>3 s</td></tr>
-  <tr><td>Wall sit</td><td class="goal">1 min</td><td>1 min</td><td>part of a minute</td></tr>
-  <tr><td>Regular crunches</td><td class="goal">–</td><td>9</td><td>–</td></tr>
-  <tr><td>Reverse crunches</td><td class="goal">–</td><td>20</td><td>–</td></tr>
-  <tr><td>Bicycle crunches</td><td class="goal">–</td><td>24</td><td>–</td></tr>
-  <tr><td>Squats</td><td class="goal">30 s</td><td>18</td><td>not counted</td></tr>
-  <tr><td>Push-ups</td><td class="goal">20 s</td><td>10</td><td>a few knee push-ups</td></tr>
-  <tr><td>Pull-ups (jump-assisted)</td><td class="goal">20 s</td><td>8</td><td>12</td></tr>
-  <tr><td>Bar hang</td><td class="goal">–</td><td>15 s</td><td>15 s</td></tr>
-  <tr><td>Calf raises</td><td class="goal">3 min</td><td>28 reps + 41 s hold</td><td>50 reps + 30 s hold</td></tr>
-  <tr><td>Lunges</td><td class="goal">45 s</td><td>38</td><td>22</td></tr>
-  <tr><td>Chair dips</td><td class="goal">30 s</td><td>8</td><td>20</td></tr>
-  <tr><td>Step-ups</td><td class="goal">45 s</td><td>10 per leg</td><td>10 per leg</td></tr>
-  <tr><td>Hand press</td><td class="goal">–</td><td>done</td><td>done</td></tr>
+  <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
+  <tr><td>Push-ups</td><td>10</td><td>a few knee push-ups</td></tr>
+  <tr><td>Pull-ups (jump-assisted)</td><td>8</td><td>12</td></tr>
+  <tr><td>Bar hang</td><td>15 s</td><td>15 s</td></tr>
+  <tr><td>Chair dips</td><td>8</td><td>20</td></tr>
+  <tr><td>Hand press</td><td>done</td><td>done</td></tr>
 </table>
+<h3>🦵 Lower body</h3>
+<table>
+  <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
+  <tr><td>Wall sit</td><td>1 min</td><td>part of a minute</td></tr>
+  <tr><td>Squats</td><td>18</td><td>not counted</td></tr>
+  <tr><td>Lunges</td><td>38</td><td>22</td></tr>
+  <tr><td>Calf raises</td><td>28 reps + 41 s hold</td><td>50 reps + 30 s hold</td></tr>
+  <tr><td>Step-ups</td><td>10 per leg</td><td>10 per leg</td></tr>
+</table>
+<h3>🔥 Core</h3>
+<table>
+  <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
+  <tr><td>Plank</td><td>69 s</td><td>3 s</td></tr>
+  <tr><td>Regular crunches</td><td>9</td><td>–</td></tr>
+  <tr><td>Reverse crunches</td><td>20</td><td>–</td></tr>
+  <tr><td>Bicycle crunches</td><td>24</td><td>–</td></tr>
+</table>
+
 
 <button class="share" id="share">Share</button>
 <div class="toast" id="toast"></div>
