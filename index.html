@@ -62,7 +62,8 @@
   dialog::backdrop { background:rgba(0,0,0,.6); }
   dialog input { width:100%; height:46px; font:inherit; font-size:17px; padding:0 10px; margin:10px 0 16px; border:1px solid #C9B65A; border-radius:8px; }
   dialog .row { display:flex; justify-content:space-between; }
-  .warm { font-size:14px; margin:4px 4px 12px; } .warm ul { margin:6px 0 0; padding-left:20px; line-height:1.6; }
+  .stretch { margin:0 0 14px; } .stretch summary { font-weight:600; font-size:16px; padding:10px 4px; cursor:pointer; } .past .stretch summary { color:var(--gold); }
+  .chkbox { display:inline-flex; align-items:center; width:48px; height:44px; cursor:pointer; } .chk { width:28px; height:28px; margin:0; accent-color:#137A2C; } .chk.bad { outline:2px solid #C62828; }
   /* Stopwatch: stays at the top while scrolling (his ask 2026-12-25) */
   #sw { position:sticky; top:8px; z-index:5; display:flex; align-items:center; gap:8px; background:#042B11; border:2px solid var(--gold); border-radius:16px; padding:8px 10px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.4); }
   #swT { flex:1; font-size:32px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
@@ -96,10 +97,28 @@ const PLANS = [
   ] },
   { n: 2, kind: "upper body",
     note: "Do the whole list once (1 round). Rest about 1 minute between moves.",
-    warm: ["Horizontal arm swings (forward)", "Horizontal arm swings (backwards)", "Vertical arm swings (alternating)", "Arm crossovers (alternating)", "Full arm swings (forward)", "Full arm swings (backwards)", "Trunk rotations (alternating)", "Banded dislocations", "Banded pull aparts", "Banded external rotation (each arm)", "Wall slides"],
-    warmDone: "Dad + Addie did 10 of each.",
-    hold: ["Doorway chest stretch: forearms on the door frame, step through until you feel a stretch.", "Cross-body shoulder stretch: pull one arm across your chest with the other. Each side.", "Overhead triceps stretch: one hand behind your head, gently press that elbow back. Each side.", "Wall biceps stretch: palm on a wall behind you at shoulder height, slowly turn away. Each side.", "Child's pose: kneel, sit back on your heels, reach your arms forward on the floor.", "Wrist stretch: one arm straight, gently pull the fingers back. Each side.", "Neck tilt: drop one ear toward your shoulder. Each side."],
-    holdDone: "Dad + Addie did them all. Hold each one 20 to 30 seconds.",
+    warm: [ // name, how many, how to do it
+    ["Horizontal arm swings (forward)", "10", "Arms straight out to your sides, swing them forward across your chest and back out."],
+    ["Horizontal arm swings (backwards)", "10", "Arms out in front, swing them open and back behind you, squeezing your shoulder blades."],
+    ["Vertical arm swings (alternating)", "10", "One arm swings up overhead while the other swings down and back, then switch."],
+    ["Arm crossovers (alternating)", "10", "Cross your arms in front of your chest, open wide, then cross with the other arm on top."],
+    ["Full arm swings (forward)", "10", "Big full circles forward with straight arms."],
+    ["Full arm swings (backwards)", "10", "Big full circles backwards with straight arms."],
+    ["Trunk rotations (alternating)", "10", "Feet planted, turn your upper body to one side, then the other, arms loose."],
+    ["Banded dislocations", "10", "Hold the band wide in front of you with straight arms, bring it up over your head and behind you, then back. Hold it wider if it's tight."],
+    ["Banded pull aparts", "10", "Hold the band in front at chest height and pull it apart until your arms are out to the sides."],
+    ["Banded external rotation (each arm)", "10", "Elbow tucked at your side and bent, pull the band outward, away from your belly. Then the other arm."],
+    ["Wall slides", "10", "Back and arms against a wall like a goalpost, slide your arms up, then back down."]
+    ],
+    hold: [ // name, how many, how to do it
+    ["Doorway chest stretch", "20-30 s", "Forearms on the door frame, step through until you feel a stretch."],
+    ["Cross-body shoulder stretch", "20-30 s", "Pull one arm across your chest with the other. Each side."],
+    ["Overhead triceps stretch", "20-30 s", "One hand behind your head, gently press that elbow back. Each side."],
+    ["Wall biceps stretch", "20-30 s", "Palm on a wall behind you at shoulder height, slowly turn away. Each side."],
+    ["Child's pose", "20-30 s", "Kneel, sit back on your heels, reach your arms forward on the floor."],
+    ["Wrist stretch", "20-30 s", "One arm straight, gently pull the fingers back. Each side."],
+    ["Neck tilt", "20-30 s", "Drop one ear toward your shoulder. Each side."]
+    ],
     tips: "You need the door bar, a sturdy chair, a towel and a band.<br>Dad's right arm: stop or skip a move if it hurts.",
     moves: [ // name, Dad's goal, Addie's goal, how to do it, true = sits close under the move above it
     ["Push-ups", "10", "–", "Full push-ups, on your toes with a straight body."],
@@ -117,6 +136,7 @@ const PLANS = [
     ["Floor band pulls: below head", "8", "8", "Lie face down, hold the band below your head at chest level and pull it apart.", true],
     ["Floor band pulls: with back curl", "8", "8", "Lie face down, lift your chest off the floor as you pull the band apart, then lower slowly.", true],
     ["Y-T-W raises", "5 of each", "5 of each", "Lie face down, lift your arms into a Y, then a T, then a W."],
+    ["A raises", "5", "5", "Like the Y raise, but with your arms straight and angled down toward your hips, like the sides of an A.", true],
     ["Shoulder taps", "10 per side", "6 per side", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."]
   ] },
   { n: 3, kind: "core",
@@ -140,7 +160,7 @@ const PLANS = [
   ] },
 ];
 // #5: goals = what they did in #2; Y, T, W and A raises each get their own count (his ask 2026-12-25)
-PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5, warmDone: "", holdDone: "", moves: [
+PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5, moves: [
   ["Push-ups", "11", "–", "Full push-ups, on your toes with a straight body."],
   ["Knee push-ups", "5", "8", "Same as a push-up, but with your knees on the floor. Against a wall is easier.", true],
   ["Pull-ups (jump-assisted)", "15", "19", "On the door bar, feet help with a jump."],
@@ -163,7 +183,7 @@ PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5, warmDone: "", holdDone: "", 
 ] });
 const planFor = (n) => { const own = PLANS.find((p) => p.n === n); if (own) return own;
   const like = PLANS.filter((p) => p.n > 1 && p.n < n && (n - p.n) % 3 === 0).pop();
-  return like && { ...like, n, warmDone: "", holdDone: "" }; };
+  return like && { ...like, n }; };
 const API = "https://ovnycbmnplkdenlyylmf.supabase.co/functions/v1/workouts";
 const LIMIT = 5000;  // one save or load: usually under 1 s; first guess until there are real times
 const $ = (id) => document.getElementById(id);
@@ -202,20 +222,27 @@ async function ask(body) {
   }
 }
 
-function table(p, past) {  // past: numbers only; past + being edited: boxes without goals
+function table(p, past, moves = p.moves, check = false) {  // check = stretches: a checkbox instead of a number
+   // past: numbers only; past + being edited: boxes without goals
   const got = (data && data[p.n] && data[p.n].results) || {};
   const t = el("table"), h = t.insertRow();
-  h.append(el("th", "", "Move"), el("th", "who", "Dad"), el("th", "who", "Addie"));
-  p.moves.forEach((mv, i) => {
+  h.append(el("th", "", check ? "Stretch" : "Move"), el("th", "who", "Dad"), el("th", "who", "Addie"));
+  moves.forEach((mv, i) => {
     if (typeof mv === "string") { const c = t.insertRow().insertCell(); c.colSpan = 3; c.className = "grp"; c.textContent = mv; return; }
     const [name, dad, addie, how, sub] = mv;
-    const r = t.insertRow(); r.className = "mv" + (sub ? " join" : "") + ((p.moves[i + 1] || [])[4] ? " lead" : "");
+    const r = t.insertRow(); r.className = "mv" + (sub ? " join" : "") + ((moves[i + 1] || [])[4] ? " lead" : "");
     const b = el(how ? "button" : "span", "", name); r.insertCell().append(b);
     [["Dad", dad], ["Addie", addie]].forEach(([who, goal]) => {
-      const c = r.insertCell(), cell = name + "|" + who, id = p.n + "|" + cell, val = unsent[id] ?? got[cell] ?? "";
+      const c = r.insertCell(), cell = (check ? "Stretch: " : "") + name + "|" + who, id = p.n + "|" + cell, val = unsent[id] ?? got[cell] ?? "";
       if (past && open !== p.n) { c.textContent = val || "–"; return; }
       if (!past) c.append(el("span", "goal", goal));
-      if (!edit) { if (val) c.append(el("span", "got", "Did: " + val)); return; }
+      if (!edit) { if (val) c.append(el("span", "got", check ? val : "Did: " + val)); return; }
+      if (check) {
+        const k = el("input", "chk"), l = el("label", "chkbox"); k.type = "checkbox"; k.checked = !!val; k.dataset.id = id;
+        k.setAttribute("aria-label", `${name}, ${who} did it`);
+        k.onchange = () => { unsent[id] = k.checked ? "✓" : ""; keep(); mark(id, "wait", ""); flush(); };
+        l.append(k); c.append(l, el("span", "st")); return;
+      }
       const i = el("input", "did"), s = el("span", "st"); i.value = val; i.placeholder = "did"; i.maxLength = 60; i.dataset.id = id;
       i.setAttribute("aria-label", `${name}, what ${who} did`); i.enterKeyHint = "done";
       i.oninput = () => { unsent[id] = i.value.trim(); keep(); mark(id, "wait", ""); };
@@ -230,18 +257,21 @@ function table(p, past) {  // past: numbers only; past + being edited: boxes wit
   });
   return t;
 }
-const mark = (id, cls, text) => { const i = [...document.querySelectorAll(".did")].find((x) => x.dataset.id === id); if (!i) return;
-  i.className = "did " + cls; i.nextSibling.className = "st " + cls; i.nextSibling.textContent = text; };
+const mark = (id, cls, text) => { const i = [...document.querySelectorAll("[data-id]")].find((x) => x.dataset.id === id); if (!i) return;
+  const chk = i.type === "checkbox", st = (chk ? i.parentNode : i).nextSibling;
+  i.className = (chk ? "chk " : "did ") + cls; st.className = "st " + cls; st.textContent = text; };
 
-// Stretches: closed lists, what they did on top (his asks 2026-12-25)
-function stretches(p) {
+// Stretches: same list as the moves, with checkboxes (his ask 2026-12-25). Each list closes by itself once all is checked.
+const shown = {};  // lists he opened or closed by hand
+function stretches(p, past) {
   const box = el("div");
-  [["Warm-up stretches", p.warm, p.warmDone], ["Hold stretches", p.hold, p.holdDone]].forEach(([name, list, done]) => {
+  [["Warm-up stretches", p.warm], ["Hold stretches", p.hold]].forEach(([name, list]) => {
     if (!list) return;
-    const d = el("details", "note warm"), u = el("ul");
-    list.forEach((w) => u.append(el("li", "", w)));
-    d.append(el("summary", "", `${name} (${list.length})${done ? " ✓" : ""}`), el("div", "", done || ""), u);
-    box.append(d);
+    const got = (data && data[p.n] && data[p.n].results) || {}, id = p.n + name;
+    const all = list.every(([x]) => ["Dad", "Addie"].every((w) => unsent[`${p.n}|Stretch: ${x}|${w}`] ?? got[`Stretch: ${x}|${w}`]));
+    const d = el("details", "stretch"), u = el("summary", "", `${name} (${list.length})${all ? " ✓" : ""}`);
+    d.open = shown[id] ?? (!past && !all); u.onclick = () => { shown[id] = !d.open; };
+    d.append(u, table(p, past, list.map(([x, many, how]) => [x, many, many, how]), true)); box.append(d);
   });
   return box;
 }
@@ -255,7 +285,7 @@ function draw() {
   const p = planFor(nextN());
   if (p) {
     nx.append(el("h3", "wk", title(p)), el("p", "note", p.note),
-      el("p", "note", edit ? "Type what you really did in the boxes. Tap a move to see how to do it." : "Tap a move to see how to do it."), stretches(p), table(p, false));
+      el("p", "note", edit ? "Type what you really did in the boxes. Tap a move to see how to do it." : "Tap a move to see how to do it."), stretches(p, false), table(p, false));
     const d = el("details", "note"); d.style.marginTop = "10px"; d.innerHTML = "<summary>Tips</summary>" + p.tips; nx.append(d);
     if (edit) { const b = el("button", "btn", "Save workout"); b.id = "finish"; b.onclick = () => askDay(p.n); nx.append(b); }
   } else if (!loadBad) nx.append(el("p", "note", data ? "Nothing planned yet." : "Loading…"));
@@ -267,7 +297,7 @@ function pastBox(p) {
   const b = el("div", "wkbox"), n = p.n, on = data[n].done_on;
   b.append(el("h3", "wk", `${title(p)} (${dayText(on)})`));
   if (p.n === 1) b.append(el("p", "note", p.note));
-  b.append(stretches(p), table(p, true));
+  b.append(stretches(p, true), table(p, true));
   if (!edit) return b;
   const bar = el("div", "bar");
   if (open === n) {
@@ -286,7 +316,7 @@ function pastBox(p) {
   }
   b.append(bar); return b;
 }
-const typing = () => document.activeElement && document.activeElement.matches(".did, .day");
+const typing = () => document.activeElement && document.activeElement.matches(".did, .day, .chk");
 function take(out) { data = out.workouts; edit = out.edit; loadBad = false; fresh = true; try { localStorage.setItem("workouts-last", JSON.stringify(data)); } catch (e) {} }
 
 async function load() {
