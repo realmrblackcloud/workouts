@@ -134,7 +134,9 @@ const PLANS = [
     ["Floor band pulls: behind head", "8", "8", "Lie face down, pull the band apart as you bring it down behind your head, then reach back out.", true],
     ["Floor band pulls: below head", "8", "8", "Lie face down, hold the band below your head at chest level and pull it apart.", true],
     ["Floor band pulls: with back curl", "8", "8", "Lie face down, lift your chest off the floor as you pull the band apart, then lower slowly.", true],
-    ["Y-T-W raises", "5 of each", "5 of each", "Lie face down, lift your arms into a Y, then a T, then a W."],
+    ["Y raises", "5", "5", "Lie face down, arms up and out in a Y, thumbs up. Lift them off the floor, then lower."],
+    ["T raises", "5", "5", "Like the Y raise, but with your arms straight out to the sides.", true],
+    ["W raises", "5", "5", "Like the Y raise, but with your elbows bent and pulled back so your arms make a W.", true],
     ["A raises", "5", "5", "Like the Y raise, but with your arms straight and angled down toward your hips, like the sides of an A.", true],
     ["Shoulder taps", "10 per side", "6 per side", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."]
   ] },
@@ -174,10 +176,10 @@ PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5, moves: [
   ["Floor band pulls: behind head", "8", "8", "Lie face down, pull the band apart as you bring it down behind your head, then reach back out.", true],
   ["Floor band pulls: below head", "8", "8", "Lie face down, hold the band below your head at chest level and pull it apart.", true],
   ["Floor band pulls: with back curl", "8", "8", "Lie face down, lift your chest off the floor as you pull the band apart, then lower slowly.", true],
-  ["Y raises", "5", "5", "Lie face down, arms up and out in a Y, thumbs up. Lift them off the floor, then lower."],
-  ["T raises", "5", "5", "Like the Y raise, but with your arms straight out to the sides.", true],
-  ["W raises", "5", "5", "Like the Y raise, but with your elbows bent and pulled back so your arms make a W.", true],
-  ["A raises", "5", "5", "Like the Y raise, but with your arms straight and angled down toward your hips, like the sides of an A.", true],
+  ["Y raises", "15", "15", "Lie face down, arms up and out in a Y, thumbs up. Lift them off the floor, then lower."],
+  ["T raises", "15", "15", "Like the Y raise, but with your arms straight out to the sides.", true],
+  ["W raises", "15", "15", "Like the Y raise, but with your elbows bent and pulled back so your arms make a W.", true],
+  ["A raises", "15", "15", "Like the Y raise, but with your arms straight and angled down toward your hips, like the sides of an A.", true],
   ["Shoulder taps", "10 per side", "10 per side", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."],
 ] });
 const planFor = (n) => { const own = PLANS.find((p) => p.n === n); if (own) return own;
