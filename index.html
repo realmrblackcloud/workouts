@@ -18,6 +18,7 @@
   h3.wk { font-size:17px; margin:4px 4px 6px; }
   h4 { font-size:15px; margin:14px 4px 6px; font-weight:500; }
   .note { font-size:13px; margin:0 4px 8px; }
+  .prep { margin:8px 0 12px; padding:12px; background:#FFE680; border:2px solid #B08E00; border-radius:12px; font-size:16px; font-weight:600; }
   table { width:100%; border-collapse:collapse; border-radius:12px; overflow:hidden; font-size:15px; }
   th { text-align:left; padding:8px; font-weight:600; }
   td { padding:8px; vertical-align:top; }
@@ -161,7 +162,9 @@ const PLANS = [
   ] },
 ];
 // #5: goals = what they did in #2; Y, T, W and A raises each get their own count (his ask 2026-12-25)
-PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5, moves: [
+PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5,
+  prep: "Before you start, while you still have energy: clear the living room so there's space on the hard floor for the towel lat slides.",
+  moves: [
   ["Push-ups", "11", "–", "Full push-ups, on your toes with a straight body."],
   ["Knee push-ups", "5", "8", "Same as a push-up, but with your knees on the floor. Against a wall is easier.", true],
   ["Pull-ups (jump-assisted)", "15", "19", "On the door bar, feet help with a jump."],
@@ -181,6 +184,7 @@ PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5, moves: [
   ["W raises", "15", "15", "Like the Y raise, but with your elbows bent and pulled back so your arms make a W.", true],
   ["A raises", "15", "15", "Like the Y raise, but with your arms straight and angled down toward your hips, like the sides of an A.", true],
   ["Shoulder taps", "10 per side", "10 per side", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."],
+  ["Towel lat slides", "8", "8", "On the hard floor, lie on your stomach with a towel under your belly. Reach your arms up in a Y with your palms flat on the floor. Pull yourself forward, then push yourself back."],
 ] });
 const planFor = (n) => { const own = PLANS.find((p) => p.n === n); if (own) return own;
   const like = PLANS.filter((p) => p.n > 1 && p.n < n && (n - p.n) % 3 === 0).pop();
@@ -284,7 +288,9 @@ function draw() {
   if (loadBad) { const b = el("button", "btn quiet", "Couldn't load the saved numbers. Try again"); b.onclick = load; nx.append(b); }
   const p = planFor(nextN());
   if (p) {
-    nx.append(el("h3", "wk", title(p)), el("p", "note", p.note),
+    nx.append(el("h3", "wk", title(p)));
+    if (p.prep) nx.append(el("p", "prep", "🧹 " + p.prep));  // get the room ready first (his ask 2026-12-25)
+    nx.append(el("p", "note", p.note),
       el("p", "note", edit ? "Type what you really did in the boxes. Tap a move to see how to do it." : "Tap a move to see how to do it."), stretches(p, false), table(p, false));
     const d = el("details", "note"); d.style.marginTop = "10px"; d.innerHTML = "<summary>Tips</summary>" + p.tips; nx.append(d);
     if (edit) { const b = el("button", "btn", "Save workout"); b.id = "finish"; b.onclick = () => askDay(p.n); nx.append(b); }
