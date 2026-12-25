@@ -110,6 +110,8 @@ const PLANS = [
     note: "Do the whole list once (1 round). Rest about 1 minute between moves.",
     warm: ["Horizontal arm swings (forward)", "Horizontal arm swings (backwards)", "Vertical arm swings (alternating)", "Arm crossovers (alternating)", "Full arm swings (forward)", "Full arm swings (backwards)", "Trunk rotations (alternating)", "Banded dislocations", "Banded pull aparts", "Banded external rotation (each arm)", "Wall slides"],
     warmDone: "Dad + Addie did 10 of each.",
+    hold: ["Doorway chest stretch: forearms on the door frame, step through until you feel a stretch.", "Cross-body shoulder stretch: pull one arm across your chest with the other. Each side.", "Overhead triceps stretch: one hand behind your head, gently press that elbow back. Each side.", "Wall biceps stretch: palm on a wall behind you at shoulder height, slowly turn away. Each side.", "Child's pose: kneel, sit back on your heels, reach your arms forward on the floor.", "Wrist stretch: one arm straight, gently pull the fingers back. Each side.", "Neck tilt: drop one ear toward your shoulder. Each side."],
+    holdDone: "Dad + Addie did them all. Hold each one 20 to 30 seconds.",
     tips: "You need the door bar, a sturdy chair and a towel.<br>Dad's right arm: stop or skip a move if it hurts.",
     moves: [ // name, Dad's goal, Addie's goal, how to do it
     ["Push-ups", "10", "5", "Dad: full push-ups. Addie: on knees or against a wall."],
@@ -187,13 +189,17 @@ function table(p, past) {
 const mark = (id, cls, text) => { const i = [...document.querySelectorAll(".did")].find((x) => x.dataset.id === id); if (!i) return;
   i.className = "did " + cls; i.nextSibling.className = "st " + cls; i.nextSibling.textContent = text; };
 
-// Warm-up stretches: closed list, what they did on top (his ask 2026-12-25)
-function warm(p) {
-  if (!p.warm) return "";
-  const d = el("details", "note warm"), u = el("ul");
-  p.warm.forEach((w) => u.append(el("li", "", w)));
-  d.append(el("summary", "", `Warm-up stretches (${p.warm.length}) ✓`), el("div", "", p.warmDone), u);
-  return d;
+// Stretches: closed lists, what they did on top (his asks 2026-12-25)
+function stretches(p) {
+  const box = el("div");
+  [["Warm-up stretches", p.warm, p.warmDone], ["Hold stretches", p.hold, p.holdDone]].forEach(([name, list, done]) => {
+    if (!list) return;
+    const d = el("details", "note warm"), u = el("ul");
+    list.forEach((w) => u.append(el("li", "", w)));
+    d.append(el("summary", "", `${name} (${list.length})${done ? " ✓" : ""}`), el("div", "", done || ""), u);
+    box.append(d);
+  });
+  return box;
 }
 const isDone = (p) => !!(data && data[p.n] && data[p.n].done_on);
 const dayText = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -204,11 +210,11 @@ function draw() {
   if (!next.length) nx.append(el("p", "note", "Nothing planned yet."));
   next.forEach((p) => {
     nx.append(el("h3", "wk", p.title), el("p", "note", p.note),
-      el("p", "note", edit ? "Type what you really did in the boxes. Tap a move to see how to do it." : "Tap a move to see how to do it."), warm(p), table(p, false));
+      el("p", "note", edit ? "Type what you really did in the boxes. Tap a move to see how to do it." : "Tap a move to see how to do it."), stretches(p), table(p, false));
     const d = el("details", "note"); d.style.marginTop = "10px"; d.innerHTML = "<summary>Tips</summary>" + p.tips; nx.append(d);
   });
   PLANS.filter(isDone).forEach((p) => {
-    const b = el("div", "wkbox"); b.append(el("h3", "wk", `${p.title} (${dayText(data[p.n].done_on)})`), warm(p), table(p, true));
+    const b = el("div", "wkbox"); b.append(el("h3", "wk", `${p.title} (${dayText(data[p.n].done_on)})`), stretches(p), table(p, true));
     if (edit && app) { const o = el("button", "btn quiet", "Change numbers"); o.style.marginTop = "10px"; o.onclick = () => finish(p.n, null); b.append(o); }
     ps.append(b);
   });
