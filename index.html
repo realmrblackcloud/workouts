@@ -59,12 +59,19 @@
   dialog input { width:100%; height:46px; font:inherit; font-size:17px; padding:0 10px; margin:10px 0 16px; border:1px solid #C9B65A; border-radius:8px; }
   dialog .row { display:flex; justify-content:space-between; }
   .warm { font-size:14px; margin:4px 4px 12px; } .warm ul { margin:6px 0 0; padding-left:20px; line-height:1.6; }
+  /* Stopwatch: stays at the top while scrolling (his ask 2026-12-25) */
+  #sw { position:sticky; top:8px; z-index:5; display:flex; align-items:center; gap:8px; background:#042B11; border:2px solid var(--gold); border-radius:16px; padding:8px 10px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+  #swT { flex:1; font-size:32px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #sw .btn { padding:0 14px; } #swGo { min-width:78px; } #swGo.on { background:#C62828; color:#fff; }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <div class="top"><div><h1>🏋️ Workouts</h1><div class="sub">Dad + Addie</div></div>
 <button class="btn" id="share" hidden>Share</button></div>
+
+<div id="sw" role="group" aria-label="Stopwatch"><span id="swT" role="timer">0:00.0</span>
+<button class="btn quiet" id="swReset">Reset</button><button class="btn" id="swGo">Start</button></div>
 
 <section class="next" id="next"><h2>Next workout</h2><div class="in" id="nextIn"></div></section>
 <section class="past"><h2>Past workouts</h2><div class="in"><div id="pastIn"></div>
@@ -276,6 +283,33 @@ $("share").onclick = async () => {
 };
 addEventListener("online", () => data ? flush() : load());
 document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); else load(); });  // back on the page = the other phone's numbers too
+// Stopwatch: counts from the clock, so it stays right with the screen off or after reopening the page. Each phone has its own.
+let sw = { base: 0, from: 0 }; try { sw = JSON.parse(localStorage.getItem("workouts-sw")) || sw; } catch (e) {}
+const swMs = () => sw.base + (sw.from ? Math.max(0, Date.now() - sw.from) : 0);
+let swLock = null;
+async function swAwake() {  // keep the screen on while it runs, where the phone allows it
+  if (!sw.from) { if (swLock) swLock.release().catch(() => {}); swLock = null; return; }
+  if (document.hidden || (swLock && !swLock.released)) return;
+  try { const l = await navigator.wakeLock.request("screen"); if (sw.from) swLock = l; else l.release(); } catch (e) {}
+}
+function swShow() {
+  const d = Math.floor(swMs() / 100), m = Math.floor(d / 600), h = Math.floor(m / 60), s = String(Math.floor(d / 10) % 60).padStart(2, "0");
+  $("swT").textContent = h ? `${h}:${String(m % 60).padStart(2, "0")}:${s}` : `${m}:${s}.${d % 10}`;
+}
+let swRaf = 0;
+function swTick() { swShow(); swRaf = sw.from ? requestAnimationFrame(swTick) : 0; }  // draws only while running and on screen
+function swSet(next) {
+  sw = next; try { localStorage.setItem("workouts-sw", JSON.stringify(sw)); } catch (e) {}
+  swDraw();
+}
+function swDraw() {
+  $("swGo").textContent = sw.from ? "Stop" : "Start"; $("swGo").classList.toggle("on", !!sw.from);
+  cancelAnimationFrame(swRaf); swTick(); swAwake();
+}
+$("swGo").onclick = () => swSet(sw.from ? { base: swMs(), from: 0 } : { base: sw.base, from: Date.now() });
+$("swReset").onclick = () => swSet({ base: 0, from: 0 });
+document.addEventListener("visibilitychange", swAwake);
+swDraw();
 draw(); load();
 </script>
 </body>
