@@ -43,7 +43,7 @@
   tr.how td { border-top:none; padding-top:0; font-size:14px; color:#6B5B10; }
   .past tr.how td { color:var(--muted); }
   /* moves that belong together (push-ups + knee push-ups): no line, less space (his ask 2026-12-25) */
-  tr.lead td { padding-bottom:0; } tr.lead .st:empty { min-height:0; } .next tr.sub td, .past tr.sub td { border-top:none; padding-top:4px; }
+  tr.lead td { padding-bottom:0; } tr.lead .st:empty { min-height:0; } .next tr.join td, .past tr.join td { border-top:none; padding-top:4px; }
   .who { width:29%; }
   .goal { display:block; font-weight:600; }
   .did { display:block; width:100%; margin-top:5px; height:38px; padding:0 8px; font:inherit; font-size:16px; color:var(--ink); background:#FFFBEA; border:1px solid #C9B65A; border-radius:8px; }
@@ -75,7 +75,7 @@
 <table>
   <tr><th>Move</th><th>Dad</th><th>Addie</th></tr>
   <tr class="lead"><td>Push-ups</td><td>10</td><td>–</td></tr>
-  <tr class="sub"><td>Knee push-ups</td><td>–</td><td>a few</td></tr>
+  <tr class="join"><td>Knee push-ups</td><td>–</td><td>a few</td></tr>
   <tr><td>Pull-ups (jump-assisted)</td><td>8</td><td>12</td></tr>
   <tr><td>Bar hang</td><td>15 s</td><td>15 s</td></tr>
   <tr><td>Chair dips</td><td>8</td><td>20</td></tr>
@@ -171,7 +171,7 @@ function table(p, past) {
   const t = el("table"), h = t.insertRow();
   h.append(el("th", "", "Move"), el("th", "who", "Dad"), el("th", "who", "Addie"));
   p.moves.forEach(([name, dad, addie, how, sub], i) => {
-    const r = t.insertRow(); r.className = "mv" + (sub ? " sub" : "") + ((p.moves[i + 1] || [])[4] ? " lead" : "");
+    const r = t.insertRow(); r.className = "mv" + (sub ? " join" : "") + ((p.moves[i + 1] || [])[4] ? " lead" : "");
     const b = el("button", "", name); b.type = "button"; b.setAttribute("aria-expanded", "false"); r.insertCell().append(b);
     [["Dad", dad], ["Addie", addie]].forEach(([who, goal]) => {
       const c = r.insertCell(), cell = name + "|" + who, id = p.n + "|" + cell, val = unsent[id] ?? got[cell] ?? "";
@@ -185,7 +185,7 @@ function table(p, past) {
       i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); };
       c.append(i, s);
     });
-    const w = t.insertRow(); w.className = "how" + (sub ? " sub" : ""); w.hidden = true; const d = w.insertCell(); d.colSpan = 3; d.textContent = how;
+    const w = t.insertRow(); w.className = "how" + (sub ? " join" : ""); w.hidden = true; const d = w.insertCell(); d.colSpan = 3; d.textContent = how;
     b.onclick = () => { w.hidden = !w.hidden; b.setAttribute("aria-expanded", String(!w.hidden)); };
   });
   return t;
