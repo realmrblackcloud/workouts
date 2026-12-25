@@ -139,6 +139,28 @@ const PLANS = [
     ["Calf raises", "28", "50", "Stand tall and lift your heels as high as you can, then lower them."]
   ] },
 ];
+// #5: goals = what they did in #2; Y, T, W and A raises each get their own count (his ask 2026-12-25)
+PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5, warmDone: "", holdDone: "", moves: [
+  ["Push-ups", "11", "–", "Full push-ups, on your toes with a straight body."],
+  ["Knee push-ups", "5", "8", "Same as a push-up, but with your knees on the floor. Against a wall is easier.", true],
+  ["Pull-ups (jump-assisted)", "15", "19", "On the door bar, feet help with a jump."],
+  ["Chair dips", "14", "30", "Hands on the chair behind you, bend your elbows, push back up."],
+  ["Hand press", "50", "20", "Same as last time."],
+  ["Bar hang", "23 s", "21 s", "Hang from the door bar with straight arms."],
+  ["Pike push-ups", "15", "20", "Hands on the floor, hips up high like an upside-down V, lower your head toward the floor. Easier (Addie): kneel on a sturdy chair or couch with your hands on the floor and hips above your shoulders."],
+  ["Towel door rows", "10", "20", "Hang a towel over the top of the door, shut the door on it, hold the towel, lean back and pull yourself in. Use the side where the door opens away from you, so your pull holds it shut. Tug hard to test it first."],
+  ["Standing towel hammer curls (with leg)", "8 per arm", "8 per arm", "Stand with your back on a wall, loop a towel under one foot, hold it with your thumb up and curl while your leg pushes down."],
+  ["Sitting towel bicep curls (with leg)", "8 per arm", "8 per arm", "Sit, loop a towel under one foot, hold it with your palm up and curl while your leg pushes down.", true],
+  ["Floor band pulls: above head", "8", "8", "Lie face down, arms stretched out past your head, and pull the band apart."],
+  ["Floor band pulls: behind head", "8", "8", "Lie face down, pull the band apart as you bring it down behind your head, then reach back out.", true],
+  ["Floor band pulls: below head", "8", "8", "Lie face down, hold the band below your head at chest level and pull it apart.", true],
+  ["Floor band pulls: with back curl", "8", "8", "Lie face down, lift your chest off the floor as you pull the band apart, then lower slowly.", true],
+  ["Y raises", "5", "5", "Lie face down, arms up and out in a Y, thumbs up. Lift them off the floor, then lower."],
+  ["T raises", "5", "5", "Like the Y raise, but with your arms straight out to the sides.", true],
+  ["W raises", "5", "5", "Like the Y raise, but with your elbows bent and pulled back so your arms make a W.", true],
+  ["A raises", "5", "5", "Like the Y raise, but with your arms straight and angled down toward your hips, like the sides of an A.", true],
+  ["Shoulder taps", "10 per side", "10 per side", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."],
+] });
 const planFor = (n) => { const own = PLANS.find((p) => p.n === n); if (own) return own;
   const like = PLANS.filter((p) => p.n > 1 && p.n < n && (n - p.n) % 3 === 0).pop();
   return like && { ...like, n, warmDone: "", holdDone: "" }; };
