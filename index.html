@@ -72,8 +72,7 @@
 </style>
 </head>
 <body>
-<div class="top"><div><h1>🏋️ Workouts</h1><div class="sub">Dad + Addie</div></div>
-<button class="btn" id="share" hidden>Share</button></div>
+<div class="top"><div><h1>🏋️ Workouts</h1><div class="sub">Dad + Addie</div></div></div>
 
 <div id="sw" role="group" aria-label="Stopwatch"><span id="swT" role="timer">0:00.0</span>
 <button class="btn quiet" id="swReset">Reset</button><button class="btn" id="swGo">Start</button></div>
@@ -187,7 +186,6 @@ const planFor = (n) => { const own = PLANS.find((p) => p.n === n); if (own) retu
 const API = "https://ovnycbmnplkdenlyylmf.supabase.co/functions/v1/workouts";
 const LIMIT = 5000;  // one save or load: usually under 1 s; first guess until there are real times
 const $ = (id) => document.getElementById(id);
-const app = new URLSearchParams(location.search).get("app") === "1";  // opened from the 🏋️ tile
 const key = new URLSearchParams(location.hash.slice(1)).get("k") || "";  // the private link's edit key; none = reading only
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let data = null, edit = false, loadBad = false, open = 0;  // open = the past workout being edited
@@ -290,7 +288,6 @@ function draw() {
     if (edit) { const b = el("button", "btn", "Save workout"); b.id = "finish"; b.onclick = () => askDay(p.n); nx.append(b); }
   } else if (!loadBad) nx.append(el("p", "note", data ? "Nothing planned yet." : "Loading…"));
   nums(true).sort((a, b) => data[b].done_on.localeCompare(data[a].done_on) || b - a).forEach((n) => ps.append(pastBox(planFor(n))));
-  $("share").hidden = !(app && edit);
   Object.keys(unsent).forEach((id) => mark(id, "wait", ""));
 }
 function pastBox(p) {
@@ -360,12 +357,6 @@ let dayN = 0;
 function askDay(n) { const d = new Date(); dayN = n; $("day").value = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-"); $("dlg").showModal(); }
 $("no").onclick = () => $("dlg").close();
 $("yes").onclick = async () => { if (!$("day").value) return; $("dlg").close(); if (await finish(dayN, $("day").value, "Saved to Past workouts")) $("next").scrollIntoView(); };
-// Share (only from the app) sends the private link, so Addie can type too.
-$("share").onclick = async () => {
-  const url = location.origin + location.pathname + "#k=" + key;
-  if (navigator.share) { try { await navigator.share({ title: "Our workouts", text: "Our workouts:", url }); } catch (e) {} return; }
-  try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link:", url); }
-};
 addEventListener("online", () => data ? flush() : load());
 document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); else load(); });  // back on the page = the other phone's numbers too
 // Stopwatch: counts from the clock, so it stays right with the screen off or after reopening the page. Each phone has its own.
