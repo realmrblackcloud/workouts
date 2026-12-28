@@ -52,6 +52,10 @@
   .did.wait { border-color:#D98200; } .did.ok { border-color:#137A2C; border-width:2px; } .did.bad { border-color:#C62828; border-width:2px; }
   .st { display:block; font-size:12px; min-height:15px; } .st.ok { color:#137A2C; } .st.bad { color:#C62828; }
   .got { display:block; font-size:13px; color:#137A2C; }
+  /* Change above each number in Past: green = better, red = worse (his ask 2026-12-28) */
+  .chg .who { width:32%; } .chg td, .chg th { padding:8px 6px; } .ch { display:block; font-size:12px; min-height:20px; margin-bottom:2px; white-space:nowrap; }
+  .up, .down { padding:1px 5px; border-radius:8px; font-weight:600; white-space:nowrap; } .up { background:#8FE3A3; color:#06401A; } .down { background:#FFB4AB; color:#7A1010; } .flat { color:var(--muted); }
+  .sum { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 4px 8px; font-size:14px; } .sum b { min-width:44px; }
   .btn { height:44px; padding:0 18px; border-radius:22px; border:none; background:var(--gold); color:var(--dark); font:600 16px Roboto,Arial,sans-serif; }
   .btn.quiet { background:transparent; color:inherit; border:1px solid currentColor; }
   #next { scroll-margin-top:84px; }
@@ -353,10 +357,46 @@ async function ask(body) {
   }
 }
 
+// How each number compares with the last earlier workout that has one for the same move and person (his ask 2026-12-28).
+// "69 s", "1 min", "1:16" = seconds; "10, 8, 6" = sets added up; "28 reps + 41 s hold" = the 28; no number ("a few") = skipped.
+const valOf = (n, name, who) => unsent[`${n}|${name}|${who}`] ?? (((data && data[n]) || {}).results || {})[`${name}|${who}`] ?? "";
+const isTime = (v) => /^\s*(\d+:\d\d|[\d.]+\s*(s|sec|secs|seconds?|m|min|mins|minutes?)\b)/i.test(v || "");
+function amount(v) {
+  v = String(v).split("+")[0]; let m;
+  if ((m = v.match(/(\d+):(\d\d)/))) return +m[1] * 60 + +m[2];
+  if ((m = v.match(/(\d+(?:\.\d+)?)\s*m(?:in|ins|inutes?)?\b\s*(\d+)?/i))) return m[1] * 60 + +(m[2] || 0);
+  const all = v.split(",").map((x) => x.match(/\d+(\.\d+)?/)).filter(Boolean);
+  return all.length ? all.reduce((a, x) => a + +x[0], 0) : null;
+}
+function changeOf(p, name, who, goal) {  // null = nothing typed; {first} = nothing earlier to compare with
+  const val = valOf(p.n, name, who), now = amount(val); if (now === null) return null;
+  for (const n of nums(true).filter((x) => x < p.n).sort((a, b) => b - a)) {
+    const old = valOf(n, name, who), was = amount(old); if (!was) continue;
+    const d = Math.round((now - was) * 10) / 10, unit = [val, old, goal].some(isTime) ? " s" : "", sign = d > 0 ? "+" : "−";
+    const pct = Math.round(Math.abs(d) / was * 100);
+    return { d, text: d ? `${sign}${Math.abs(d)}${unit} (${sign}${pct}%)` : "same" };
+  }
+  return { first: true, d: 0, text: "first count" };
+}
+const chip = (d, text) => el("span", d > 0 ? "up" : d < 0 ? "down" : "flat", text);
+const changes = (p) => p.moves.filter((m) => typeof m !== "string").flatMap(([name, dad, addie]) =>
+  [["Dad", dad], ["Addie", addie]].map(([who, goal]) => ({ name, who, c: changeOf(p, name, who, goal) }))).filter((x) => x.c);
+function summary(p) {  // "Dad: 4 better, 1 worse", only when something can be compared
+  const box = el("div"), all = changes(p).filter((x) => !x.c.first); if (!all.length) return box;
+  box.append(el("p", "note", "Above each number: the change since the last time you did that move."));
+  ["Dad", "Addie"].forEach((who) => {
+    const mine = all.filter((x) => x.who === who), up = mine.filter((x) => x.c.d > 0).length, down = mine.filter((x) => x.c.d < 0).length; if (!mine.length) return;
+    const l = el("div", "sum"); l.append(el("b", "", who)); if (up) l.append(chip(1, up + " better")); if (down) l.append(chip(-1, down + " worse"));
+    if (mine.length - up - down) l.append(chip(0, mine.length - up - down + " same")); box.append(l);
+  });
+  return box;
+}
+
 function table(p, past, moves = p.moves, check = false) {  // check = stretches: a checkbox instead of a number
    // past: numbers only; past + being edited: boxes without goals
   const got = (data && data[p.n] && data[p.n].results) || {};
-  const t = el("table"), h = t.insertRow();
+  const chg = past && !check && open !== p.n && changes(p).some((x) => !x.c.first);
+  const t = el("table", chg ? "chg" : ""), h = t.insertRow();
   h.append(el("th", "", check ? "Stretch" : "Move"), el("th", "who", "Dad"), el("th", "who", "Addie"));
   moves.forEach((mv, i) => {
     if (typeof mv === "string") { const c = t.insertRow().insertCell(); c.colSpan = 3; c.className = "grp"; c.textContent = mv; return; }
@@ -365,7 +405,10 @@ function table(p, past, moves = p.moves, check = false) {  // check = stretches:
     const b = el(how ? "button" : "span", "", name); r.insertCell().append(b);
     [["Dad", dad], ["Addie", addie]].forEach(([who, goal]) => {
       const c = r.insertCell(), cell = (check ? "Stretch: " : "") + name + "|" + who, id = p.n + "|" + cell, val = unsent[id] ?? got[cell] ?? "";
-      if (past && open !== p.n) { c.textContent = val || "–"; return; }
+      if (past && open !== p.n) {
+        const x = chg && changeOf(p, name, who, goal); if (x) { const l = el("span", "ch"); l.append(chip(x.d, x.text)); c.append(l); }
+        c.append(val || "–"); return;
+      }
       if (!past) c.append(el("span", "goal", goal));
       if (!edit) { if (val) c.append(el("span", "got", check ? val : "Did: " + val)); return; }
       if (check) {
@@ -431,6 +474,7 @@ function pastBox(p) {
   const b = el("div", "wkbox"), n = p.n, on = data[n].done_on;
   b.append(el("h3", "wk", `${title(p)} (${dayText(on)})`));
   if (p.n === 1) b.append(el("p", "note", p.note));
+  if (open !== n) b.append(summary(p));
   b.append(stretches(p, true), table(p, true));
   if (!edit) return b;
   const bar = el("div", "bar");
