@@ -43,6 +43,7 @@
   .mv button[aria-expanded="true"]::before { content:"▾ "; }
   tr.how td { border-top:none; padding-top:0; font-size:14px; color:#6B5B10; }
   .past tr.how td { color:var(--muted); }
+  .vid { display:flex; align-items:center; width:max-content; min-height:44px; font-weight:600; color:var(--green); } .past .vid { color:var(--gold); }
   /* moves that belong together (push-ups + knee push-ups): no line, less space (his ask 2026-12-25) */
   tr.lead td { padding-bottom:0; } tr.lead .st:empty { min-height:0; } .next tr.join td, .past tr.join td { border-top:none; padding-top:4px; }
   .who { width:29%; } td.grp { color:var(--gold); font-weight:600; padding-top:16px; }
@@ -119,13 +120,13 @@ const PLANS = [
     ["Wrist stretch", "20-30 s", "One arm straight, gently pull the fingers back. Each side."],
     ["Neck tilt", "20-30 s", "Drop one ear toward your shoulder. Each side."]
     ],
-    tips: "You need the door bar, a sturdy chair, a towel and a band.<br>Dad's right arm: stop or skip a move if it hurts.",
+    tips: "You need the door bar, a sturdy chair, a towel, a band and the spring clamp.<br>Dad's right arm: stop or skip a move if it hurts.",
     moves: [ // name, Dad's goal, Addie's goal, how to do it, true = sits close under the move above it
     ["Push-ups", "10", "–", "Full push-ups, on your toes with a straight body."],
     ["Knee push-ups", "–", "5", "Same as a push-up, but with your knees on the floor. Against a wall is easier.", true],
     ["Pull-ups (jump-assisted)", "8", "12", "On the door bar, feet help with a jump."],
     ["Chair dips", "8", "20", "Hands on the chair behind you, bend your elbows, push back up."],
-    ["Hand press", "10", "10", "Same as last time."],
+    ["Hand press", "10", "10", "Hold the spring clamp by its handles. Squeeze until the jaws open all the way, then let it close slowly. Count every squeeze."],
     ["Bar hang", "15 s", "15 s", "Hang from the door bar with straight arms."],
     ["Pike push-ups", "5", "5", "Hands on the floor, hips up high like an upside-down V, lower your head toward the floor. Easier (Addie): kneel on a sturdy chair or couch with your hands on the floor and hips above your shoulders."],
     ["Towel door rows", "8", "8", "Hang a towel over the top of the door, shut the door on it, hold the towel, lean back and pull yourself in. Use the side where the door opens away from you, so your pull holds it shut. Tug hard to test it first."],
@@ -213,7 +214,7 @@ PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5,
   ["Knee push-ups", "5", "8", "Same as a push-up, but with your knees on the floor. Against a wall is easier.", true],
   ["Pull-ups (jump-assisted)", "15", "19", "On the door bar, feet help with a jump."],
   ["Chair dips", "14", "30", "Hands on the chair behind you, bend your elbows, push back up."],
-  ["Hand press", "50", "20", "Same as last time."],
+  ["Hand press", "50", "20", "Hold the spring clamp by its handles. Squeeze until the jaws open all the way, then let it close slowly. Count every squeeze."],
   ["Bar hang", "23 s", "21 s", "Hang from the door bar with straight arms."],
   ["Pike push-ups", "15", "20", "Hands on the floor, hips up high like an upside-down V, lower your head toward the floor. Easier (Addie): kneel on a sturdy chair or couch with your hands on the floor and hips above your shoulders."],
   ["Towel door rows", "10", "20", "Hang a towel over the top of the door, shut the door on it, hold the towel, lean back and pull yourself in. Use the side where the door opens away from you, so your pull holds it shut. Tug hard to test it first."],
@@ -230,6 +231,88 @@ PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5,
   ["Shoulder taps", "10 per side", "20", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."],
   ["Towel lat slides", "8", "8", "On the hard floor, lie on your stomach with a towel under your belly. Reach your arms up in a Y with your palms flat on the floor. Pull yourself forward, then push yourself back."],
 ] });
+// Demo videos (his ask 2026-12-28): move or stretch name -> YouTube video, shown as a link in its description. No entry = no link.
+const VIDEOS = {
+  "Horizontal arm swings (forward)": "dNTzkF2xoco",
+  "Horizontal arm swings (backwards)": "VFIoWrzfO3g",
+  "Vertical arm swings (alternating)": "s1aV-2tuUBw",
+  "Arm crossovers (alternating)": "Hg9q1TDB_EM",
+  "Full arm swings (forward)": "aPz_XCXu6S0",
+  "Full arm swings (backwards)": "-XNp5VeP9cE",
+  "Trunk rotations (alternating)": "EnJTqLyH9ZI",
+  "Banded dislocations": "Annb0cpxwzM",
+  "Banded pull aparts": "bYsgk9SrJ48",
+  "Banded external rotation (each arm)": "4fM554Org3o",
+  "Wall slides": "1UU4VvklQ44",
+  "Doorway chest stretch": "B9uY01NoqBg",
+  "Cross-body shoulder stretch": "Pg0JvLSfWwM",
+  "Overhead triceps stretch": "ohmRImmdo8I",
+  "Wall biceps stretch": "BzPzDuIn1PA",
+  "Child's pose": "kH12QrSGedM",
+  "Wrist stretch": "i-JV2PsFzWA",
+  "Neck tilt": "54y0JAT46vE",
+  "Hand press": "zQE5W6aZjeI",
+  "Push-ups": "WDIpL0pjun0",
+  "Knee push-ups": "WcHtt6zT3Go",
+  "Pull-ups (jump-assisted)": "wJuhX386xGg",
+  "Chair dips": "rjdpMVtMehw",
+  "Bar hang": "0HBhuaD_S7M",
+  "Pike push-ups": "XckEEwa1BPI",
+  "Towel door rows": "rloXYB8M3vU",
+  "Standing towel hammer curls (with leg)": "crj5Zqwbz1A",
+  "Sitting towel bicep curls (with leg)": "xSbJam_7uM0",
+  "Floor band pulls: above head": "OenTUhScNvg",
+  "Floor band pulls: behind head": "-XeR2jWE21o",
+  "Floor band pulls: below head": "aCb7WgxazzY",
+  "Floor band pulls: with back curl": "e6iQvzf_CdY",
+  "Y raises": "YpE7HmoJ2wY",
+  "T raises": "vI6kwBrkKJQ",
+  "W raises": "tl9GV1DjwYs",
+  "A raises": "J1wjDF-Giag",
+  "Shoulder taps": "wcKyqAMqueQ",
+  "Towel lat slides": "4ntNe4wxdpM",
+  "Cat-cow": "1Y0YjXS9sKI",
+  "Standing side bends (alternating)": "wY9nQ-yfRwo",
+  "Hip circles": "9WijvBkWGEo",
+  "Standing knee hugs (alternating)": "ovgnoeaaZRI",
+  "Pelvic tilts": "44D6Xc2Fkek",
+  "Cobra stretch": "BvpNNemd6DU",
+  "Knees to chest": "LugNxxfIdvo",
+  "Lying spinal twist": "mNdJti7ZwKI",
+  "Seated side stretch": "jKcHh78Y_JE",
+  "Kneeling hip flexor stretch": "34SlL-PPCWQ",
+  "Plank": "mH5Sfb_KTGg",
+  "Regular crunches": "0t4t3IpiEao",
+  "Reverse crunches": "XY8KzdDcMFg",
+  "Bicycle crunches": "HWX93vAoLvw",
+  "Heel taps": "w2Um9ULrcBI",
+  "Russian twists": "DJQGX2J4IVw",
+  "Dead bugs": "GbSC02oU3To",
+  "Lying leg raises": "JB2oyawG9KI",
+  "Flutter kicks": "K5wuM_gNWyw",
+  "Glute bridges": "wPM8icPu6H8",
+  "Marching in place (alternating)": "XrOxOD913yM",
+  "Leg swings (front to back)": "difYoBtZi2s",
+  "Leg swings (side to side)": "hgvZKZruwKQ",
+  "Ankle circles": "om1IAdzpKsg",
+  "Slow half squats": "njgjIZdpl50",
+  "Standing quad stretch": "zi5__zBRzYc",
+  "Hamstring stretch": "USWE5mCLIoE",
+  "Calf stretch": "f1HzSAuB-Vw",
+  "Figure four stretch": "Xb5gHdYtHnk",
+  "Butterfly stretch": "4J7kbCmPScQ",
+  "Wall sit": "cWTZ8Am1Ee0",
+  "Squats": "P-yaD24bUE8",
+  "Lunges": "g8-Ge9S0aUw",
+  "Step-ups": "wfhXnLILqdk",
+  "Calf raises": "k8ipHzKeAkQ",
+  "Sumo squats": "u2oXPmPH0hA",
+  "Side lunges": "Jg1fWjjQ8xE",
+  "Standing kickbacks": "pn2EZjEE_ZU",
+  "Side leg raises": "pNismoYr1Fg",
+  "Single-leg glute bridges": "fUOB9VcyvYo",
+  "Toe raises": "VzIcGAgBiaM",
+};
 const planFor = (n) => { const own = PLANS.find((p) => p.n === n); if (own) return own;
   const like = PLANS.filter((p) => p.n > 1 && p.n < n && (n - p.n) % 3 === 0).pop();
   return like && { ...like, n }; };
@@ -301,6 +384,8 @@ function table(p, past, moves = p.moves, check = false) {  // check = stretches:
     if (!how) return;
     b.type = "button"; b.setAttribute("aria-expanded", "false");
     const w = t.insertRow(); w.className = "how" + (sub ? " join" : ""); w.hidden = true; const d = w.insertCell(); d.colSpan = 3; d.textContent = how;
+    if (VIDEOS[name]) { const v = el("a", "vid", "▶ Watch how (YouTube)"); v.href = "https://www.youtube.com/watch?v=" + VIDEOS[name];
+      v.target = "_blank"; v.rel = "noopener noreferrer"; v.setAttribute("aria-label", "Watch how to do it on YouTube: " + name); d.append(v); }
     b.onclick = () => { w.hidden = !w.hidden; b.setAttribute("aria-expanded", String(!w.hidden)); };
   });
   return t;
