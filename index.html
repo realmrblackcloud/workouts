@@ -37,10 +37,10 @@
   .past .note { color:var(--muted); }
   .past h4, .past h3.wk { color:var(--gold); }
   .past .wkbox + .wkbox { margin-top:22px; padding-top:14px; border-top:2px solid var(--tile); }
-  .mv button { all:unset; cursor:pointer; padding:2px 0; }
-  .mv button:focus-visible { outline:2px solid #B08E00; }
-  .mv button::before { content:"▸ "; color:#B08E00; }
-  .mv button[aria-expanded="true"]::before { content:"▾ "; }
+  .mv td:first-child button { all:unset; cursor:pointer; padding:2px 0; }
+  .mv td:first-child button:focus-visible { outline:2px solid #B08E00; }
+  .mv td:first-child button::before { content:"▸ "; color:#B08E00; }
+  .mv td:first-child button[aria-expanded="true"]::before { content:"▾ "; }
   tr.how td { border-top:none; padding-top:0; font-size:14px; color:#6B5B10; }
   .past tr.how td { color:var(--muted); }
   .vid { display:flex; align-items:center; width:max-content; min-height:44px; font-weight:600; color:var(--green); } .past .vid { color:var(--gold); }
@@ -55,11 +55,16 @@
   /* Change above each number in Past: green = better, red = worse (his ask 2026-12-28) */
   .chg .who { width:32%; } .chg td, .chg th { padding:8px 6px; } .ch { display:block; font-size:12px; min-height:20px; margin-bottom:2px; white-space:nowrap; }
   .new { display:inline-block; margin-left:6px; padding:0 5px; border-radius:6px; background:var(--gold); color:var(--dark); font-size:11px; font-weight:600; line-height:16px; vertical-align:middle; }
+  /* Sets: one row each, hold + / - at the right (his ask 2026-12-28) */
+  .sets .who { width:27%; } .sets .pm { width:46px; } td.pm { padding:0 6px 0 0; } td.pm .hold { margin-top:4px; } .mv td.pm { vertical-align:bottom; padding-bottom:22px; } tr.set td { border-top:none !important; padding-top:0; } .setno { display:block; padding:14px 0 0 14px; font-size:14px; color:#6B5B10; }
+  .hold { display:block; width:40px; height:40px; padding:0; border:1.5px solid #B08E00; border-radius:12px; font:600 22px/1 Roboto,Arial,sans-serif; color:var(--ink); touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    background:linear-gradient(var(--fill),var(--fill)) no-repeat left / 0% 100% #FFFBEA; } .hold.on { background-size:100% 100%; transition:background-size .8s linear; }
+  .hold.plus { --fill:#8FE3A3; } .hold.minus { --fill:#FFB4AB; }
   .up, .down { padding:1px 5px; border-radius:8px; font-weight:600; white-space:nowrap; } .up { background:#8FE3A3; color:#06401A; } .down { background:#FFB4AB; color:#7A1010; } .flat { color:var(--muted); }
   .sum { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 4px 8px; font-size:14px; } .sum b { min-width:44px; }
   .btn { height:44px; padding:0 18px; border-radius:22px; border:none; background:var(--gold); color:var(--dark); font:600 16px Roboto,Arial,sans-serif; }
   .btn.quiet { background:transparent; color:inherit; border:1px solid currentColor; }
-  #next { scroll-margin-top:84px; }
+  #next { scroll-margin-top:100px; }
   #finish { display:block; width:100%; height:54px; margin-top:16px; border-radius:27px; font-size:17px; border:2px solid #B08E00; }
   .bar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; } .bar .btn:last-child { margin-left:auto; }
   .past .day { height:40px; font:inherit; font-size:16px; padding:0 8px; border-radius:8px; border:1px solid #C9B65A; background:#FFFBEA; color:var(--ink); }
@@ -73,7 +78,7 @@
   .chkbox { display:inline-flex; align-items:center; width:48px; height:44px; cursor:pointer; } .chk { width:28px; height:28px; margin:0; accent-color:#137A2C; } .chk.bad { outline:2px solid #C62828; }
   /* Stopwatch: stays at the top while scrolling (his ask 2026-12-25) */
   #sw { position:sticky; top:8px; z-index:5; display:flex; align-items:center; gap:8px; background:#042B11; border:2px solid var(--gold); border-radius:16px; padding:8px 10px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.4); }
-  #swT { flex:1; font-size:32px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #swBox { flex:1; } #swS { display:block; font-size:15px; font-weight:600; color:var(--gold); font-variant-numeric:tabular-nums; } #swT { display:block; line-height:1.1; font-size:32px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
   #sw .btn { padding:0 14px; } #swGo { min-width:78px; } #swGo.on { background:#C62828; color:#fff; }
   [hidden] { display:none !important; }
 </style>
@@ -81,7 +86,7 @@
 <body>
 <div class="top"><div><h1>🏋️ Workouts</h1><div class="sub">Dad + Addie</div></div><button class="btn" id="share" aria-label="Share finished workouts">Share</button></div>
 
-<div id="sw" role="group" aria-label="Stopwatch"><span id="swT" role="timer">0:00.0</span>
+<div id="sw" role="group" aria-label="Stopwatch"><div id="swBox"><span id="swT" role="timer">0:00.0</span><span id="swS" aria-label="Total seconds">0 s</span></div>
 <button class="btn quiet" id="swReset">Reset</button><button class="btn" id="swGo">Start</button></div>
 
 <section class="next" id="next"><h2>Next workout</h2><div class="in" id="nextIn"></div></section>
@@ -379,12 +384,14 @@ async function ask(body) {
 // "69 s", "1 min", "1:16" = seconds; "10, 8, 6" = sets added up; "28 reps + 41 s hold" = the 28; no number ("a few") = skipped.
 const valOf = (n, name, who) => unsent[`${n}|${name}|${who}`] ?? (((data && data[n]) || {}).results || {})[`${name}|${who}`] ?? "";
 const isTime = (v) => /^\s*(\d+:\d\d|[\d.]+\s*(s|sec|secs|seconds?|m|min|mins|minutes?)\b)/i.test(v || "");
-function amount(v) {
-  v = String(v).split("+")[0]; let m;
+const parts = (v) => { const a = String(v || "").split(",").map((x) => x.trim()); while (a.length && !a[a.length - 1]) a.pop(); return a; };  // the sets in a saved value
+const pretty = (v) => parts(v).map((x) => x || "–").join(", ");
+function amount(v) { const all = parts(v).map(one).filter((x) => x !== null); return all.length ? all.reduce((a, x) => a + x, 0) : null; }
+function one(v) {
+  v = v.split("+")[0]; let m;
   if ((m = v.match(/(\d+):(\d\d)/))) return +m[1] * 60 + +m[2];
   if ((m = v.match(/(\d+(?:\.\d+)?)\s*m(?:in|ins|inutes?)?\b\s*(\d+)?/i))) return m[1] * 60 + +(m[2] || 0);
-  const all = v.split(",").map((x) => x.match(/\d+(\.\d+)?/)).filter(Boolean);
-  return all.length ? all.reduce((a, x) => a + +x[0], 0) : null;
+  return (m = v.match(/\d+(\.\d+)?/)) ? +m[0] : null;
 }
 function changeOf(p, name, who, goal) {  // null = nothing typed; {first} = nothing earlier to compare with
   const val = valOf(p.n, name, who), now = amount(val); if (now === null) return null;
@@ -401,7 +408,7 @@ const changes = (p) => p.moves.filter((m) => typeof m !== "string").flatMap(([na
   [["Dad", dad], ["Addie", addie]].map(([who, goal]) => ({ name, who, c: changeOf(p, name, who, goal) }))).filter((x) => x.c);
 function summary(p) {  // "Dad: 4 better, 1 worse", only when something can be compared
   const box = el("div"), all = changes(p).filter((x) => !x.c.first); if (!all.length) return box;
-  box.append(el("p", "note", "Above each number: the change since the last time you did that move."));
+  box.append(el("p", "note", "Above each number: the change since the last time you did that move, all sets added up."));
   ["Dad", "Addie"].forEach((who) => {
     const mine = all.filter((x) => x.who === who), up = mine.filter((x) => x.c.d > 0).length, down = mine.filter((x) => x.c.d < 0).length; if (!mine.length) return;
     const l = el("div", "sum"); l.append(el("b", "", who)); if (up) l.append(chip(1, up + " better")); if (down) l.append(chip(-1, down + " worse"));
@@ -410,17 +417,63 @@ function summary(p) {  // "Dad: 4 better, 1 worse", only when something can be c
   return box;
 }
 
+// Sets (his ask 2026-12-28): saved as one value, "10, 8, 6". A row just added is kept on this phone until it has a number.
+const MAX_SETS = 8, MAX_TEXT = 60;  // 60 = the longest value the database takes
+let extra = {}; try { extra = JSON.parse(localStorage.getItem("workouts-sets") || "{}"); } catch (e) {}
+const cellIds = (n, name) => ["Dad", "Addie"].map((w) => `${n}|${name}|${w}`);
+const savedOf = (id) => { const cut = id.indexOf("|"); return (((data && data[id.slice(0, cut)]) || {}).results || {})[id.slice(cut + 1)] ?? ""; };
+const nowOf = (id) => unsent[id] ?? savedOf(id);
+const setCount = (n, name) => Math.max(1, extra[n + "|" + name] || 0, ...cellIds(n, name).map((id) => parts(nowOf(id)).length));
+function keepCount(n, name, c) { extra[n + "|" + name] = c; try { localStorage.setItem("workouts-sets", JSON.stringify(extra)); } catch (e) {} }
+function addSet(n, name) { const c = setCount(n, name); if (c < MAX_SETS) { keepCount(n, name, c + 1); draw(); } }
+function dropSet(n, name, k) {
+  const c = setCount(n, name); if (c < 2) return;
+  cellIds(n, name).forEach((id) => { const a = parts(nowOf(id)); if (k >= a.length) return; a.splice(k, 1); unsent[id] = parts(a.join(", ")).join(", "); });
+  keep(); keepCount(n, name, c - 1); draw(); flush();
+}
+// Hold until it fills; a short tap only says so. Scrolling or sliding off cancels it.
+function holdBtn(cls, sign, label, run) {
+  const b = el("button", "hold " + cls, sign); b.type = "button"; b.setAttribute("aria-label", label);
+  let t = 0; const stop = () => { clearTimeout(t); t = 0; b.classList.remove("on"); };
+  b.onpointerdown = (e) => { if (e.button) return; stop(); b.classList.add("on"); t = setTimeout(() => { stop(); if (navigator.vibrate) navigator.vibrate(30); run(); }, 800); };
+  b.onpointerup = () => { if (t) toast(`Hold to ${label.split(":")[0].toLowerCase()}`); stop(); };
+  b.onpointercancel = b.onpointerleave = stop; b.oncontextmenu = (e) => e.preventDefault();
+  b.onclick = (e) => { if (!e.detail) run(); };  // keyboard or screen reader: no holding
+  return b;
+}
+// + only on the last set, once one of its numbers is saved; - on every set when there are 2 or more
+function setBtns() { document.querySelectorAll(".hold.plus").forEach((b) => { const { n, name, k } = b.at; b.hidden = k + 1 >= MAX_SETS || !cellIds(n, name).some((id) => parts(savedOf(id))[k]); }); }
+function setCell(r, n, name, k, count) {
+  const c = r.insertCell(); c.className = "pm";
+  if (k === count - 1) { const b = holdBtn("plus", "+", "Add a set: " + name, () => addSet(n, name)); b.at = { n, name, k }; c.append(b); }
+  if (count > 1) c.append(holdBtn("minus", "−", `Remove set ${k + 1}: ${name}`, () => dropSet(n, name, k)));
+}
+const boxes = (id) => [...document.querySelectorAll("[data-id]")].filter((x) => x.dataset.id === id);
+function numBox(c, id, k, whole, name, who) {  // k = which set; whole = the past-workout box with every set in it
+  const val = nowOf(id), i = el("input", "did"), s = el("span", "st"); i.value = whole ? val : parts(val)[k] || ""; i.placeholder = "did"; i.dataset.id = id;
+  if (id in unsent && (whole || (parts(savedOf(id))[k] || "") !== i.value)) i.dataset.dirty = 1;
+  i.setAttribute("aria-label", `${name}, what ${who} did` + (k ? `, set ${k + 1}` : "")); i.enterKeyHint = "done";
+  const others = () => boxes(id).filter((x) => x !== i).reduce((a, x) => a + x.value.length + 2, 0);
+  i.maxLength = MAX_TEXT; i.onfocus = () => { i.maxLength = Math.max(1, MAX_TEXT - others()); };
+  i.oninput = () => { i.dataset.dirty = 1; unsent[id] = parts(boxes(id).map((x) => x.value.trim()).join(", ")).join(", "); keep(); mark(id, "wait", ""); };
+  i.onchange = () => flush();
+  i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); };
+  c.append(i, s);
+}
+
 // New = in no earlier workout's list (his ask 2026-12-28); #1 has nothing before it, so no marks there
 const isNew = (p, name) => p.n > 1 && !PLANS.some((q) => q.n < p.n && q.moves.some((m) => m[0] === name));
 
+const hows = {};  // how-to's he opened: stay open when the list is drawn again
 function table(p, past, moves = p.moves, check = false) {  // check = stretches: a checkbox instead of a number
    // past: numbers only; past + being edited: boxes without goals
   const got = (data && data[p.n] && data[p.n].results) || {};
   const chg = past && !check && open !== p.n && changes(p).some((x) => !x.c.first);
-  const t = el("table", chg ? "chg" : ""), h = t.insertRow();
-  h.append(el("th", "", check ? "Stretch" : "Move"), el("th", "who", "Dad"), el("th", "who", "Addie"));
+  const sets = !past && !check && edit, cols = sets ? 4 : 3;
+  const t = el("table", chg ? "chg" : sets ? "sets" : ""), h = t.insertRow();
+  h.append(el("th", "", check ? "Stretch" : "Move"), el("th", "who", "Dad"), el("th", "who", "Addie")); if (sets) h.append(el("th", "pm"));
   moves.forEach((mv, i) => {
-    if (typeof mv === "string") { const c = t.insertRow().insertCell(); c.colSpan = 3; c.className = "grp"; c.textContent = mv; return; }
+    if (typeof mv === "string") { const c = t.insertRow().insertCell(); c.colSpan = cols; c.className = "grp"; c.textContent = mv; return; }
     const [name, dad, addie, how, sub] = mv;
     const r = t.insertRow(); r.className = "mv" + (sub ? " join" : "") + ((moves[i + 1] || [])[4] ? " lead" : "");
     const b = el(how ? "button" : "span", "", name); const nw = !check && isNew(p, name), mc = r.insertCell(); mc.append(b); if (nw) mc.append(el("span", "new", "new"));
@@ -428,35 +481,38 @@ function table(p, past, moves = p.moves, check = false) {  // check = stretches:
       const c = r.insertCell(), cell = (check ? "Stretch: " : "") + name + "|" + who, id = p.n + "|" + cell, val = unsent[id] ?? got[cell] ?? "";
       if (past && open !== p.n) {
         const x = chg && changeOf(p, name, who, goal); if (x && !(nw && x.first)) { const l = el("span", "ch"); l.append(chip(x.d, x.text)); c.append(l); }
-        c.append(val || "–"); return;
+        c.append(pretty(val) || "–"); return;
       }
       if (!past) c.append(el("span", "goal", goal));
-      if (!edit) { if (val) c.append(el("span", "got", check ? val : "Did: " + val)); return; }
+      if (!edit) { if (val) c.append(el("span", "got", check ? val : "Did: " + pretty(val))); return; }
       if (check) {
         const k = el("input", "chk"), l = el("label", "chkbox"); k.type = "checkbox"; k.checked = !!val; k.dataset.id = id;
         k.setAttribute("aria-label", `${name}, ${who} did it`);
         k.onchange = () => { unsent[id] = k.checked ? "✓" : ""; keep(); mark(id, "wait", ""); flush(); };
         l.append(k); c.append(l, el("span", "st")); return;
       }
-      const i = el("input", "did"), s = el("span", "st"); i.value = val; i.placeholder = "did"; i.maxLength = 60; i.dataset.id = id;
-      i.setAttribute("aria-label", `${name}, what ${who} did`); i.enterKeyHint = "done";
-      i.oninput = () => { unsent[id] = i.value.trim(); keep(); mark(id, "wait", ""); };
-      i.onchange = () => flush();
-      i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); };
-      c.append(i, s);
+      numBox(c, id, 0, past, name, who);
     });
-    if (!how) return;
+    const count = sets ? setCount(p.n, name) : 1;
+    if (sets) setCell(r, p.n, name, 0, count);
+    const more = () => { for (let k = 1; k < count; k++) {
+      const q = t.insertRow(); q.className = "set"; q.insertCell().append(el("span", "setno", "Set " + (k + 1)));
+      ["Dad", "Addie"].forEach((who) => numBox(q.insertCell(), `${p.n}|${name}|${who}`, k, false, name, who)); setCell(q, p.n, name, k, count);
+    } };
+    if (!how) { more(); return; }
     b.type = "button"; b.setAttribute("aria-expanded", "false");
-    const w = t.insertRow(); w.className = "how" + (sub ? " join" : ""); w.hidden = true; const d = w.insertCell(); d.colSpan = 3; d.textContent = how;
+    const w = t.insertRow(); w.className = "how" + (sub ? " join" : ""); w.hidden = true; const d = w.insertCell(); d.colSpan = cols; d.textContent = how;
     if (VIDEOS[name]) { const v = el("a", "vid", "▶ Watch how (YouTube)"); v.href = "https://www.youtube.com/watch?v=" + VIDEOS[name];
       v.target = "_blank"; v.rel = "noopener noreferrer"; v.setAttribute("aria-label", "Watch how to do it on YouTube: " + name); d.append(v); }
-    b.onclick = () => { w.hidden = !w.hidden; b.setAttribute("aria-expanded", String(!w.hidden)); };
+    const hk = p.n + "|" + name, show = () => { w.hidden = !hows[hk]; b.setAttribute("aria-expanded", String(!w.hidden)); };
+    b.onclick = () => { hows[hk] = w.hidden; show(); }; show(); more();
   });
   return t;
 }
-const mark = (id, cls, text) => { const i = [...document.querySelectorAll("[data-id]")].find((x) => x.dataset.id === id); if (!i) return;
-  const chk = i.type === "checkbox", st = (chk ? i.parentNode : i).nextSibling;
-  i.className = (chk ? "chk " : "did ") + cls; st.className = "st " + cls; st.textContent = text; };
+const mark = (id, cls, text) => {  // only the boxes that changed; a removed set changes none, so a failure shows on the first
+  const all = boxes(id), hit = all.filter((x) => x.dataset.dirty || x.type === "checkbox"); if (!hit.length && cls === "bad" && all[0]) hit.push(all[0]);
+  hit.forEach((i) => { const chk = i.type === "checkbox", st = (chk ? i.parentNode : i).nextSibling;
+    i.className = (chk ? "chk " : "did ") + cls; st.className = "st " + cls; st.textContent = text; if (cls === "ok") delete i.dataset.dirty; }); };
 
 // Stretches: same list as the moves, with checkboxes (his ask 2026-12-25). Each list closes by itself once all is checked.
 const shown = {};  // lists he opened or closed by hand
@@ -485,12 +541,12 @@ function draw() {
     nx.append(el("h3", "wk", title(p)));
     if (p.prep) nx.append(el("p", "prep", "🧹 " + p.prep));  // get the room ready first (his ask 2026-12-25)
     nx.append(el("p", "note", p.note),
-      el("p", "note", edit ? "Type what you really did in the boxes. Tap a move to see how to do it." : "Tap a move to see how to do it."), stretches(p, false), table(p, false));
+      el("p", "note", edit ? "Type what you really did in the boxes. Hold + to add a set. Tap a move to see how to do it." : "Tap a move to see how to do it."), stretches(p, false), table(p, false));
     const d = el("details", "note"); d.style.marginTop = "10px"; d.innerHTML = "<summary>Tips</summary>" + p.tips; nx.append(d);
     if (edit) { const b = el("button", "btn", "Save workout"); b.id = "finish"; b.onclick = () => askDay(p.n); nx.append(b); }
   } else if (!loadBad) nx.append(el("p", "note", data ? "Nothing planned yet." : "Loading…"));
   nums(true).sort((a, b) => data[b].done_on.localeCompare(data[a].done_on) || b - a).forEach((n) => ps.append(pastBox(planFor(n))));
-  Object.keys(unsent).forEach((id) => mark(id, "wait", ""));
+  Object.keys(unsent).forEach((id) => mark(id, "wait", "")); setBtns();
 }
 function pastBox(p) {
   const b = el("div", "wkbox"), n = p.n, on = data[n].done_on;
@@ -536,7 +592,7 @@ async function send() {
     mark(id, "wait", "Saving…");
     try {
       const out = await ask({ action: "save", n, cell, value }); take(out);
-      if (unsent[id] === value) { delete unsent[id]; keep(); mark(id, "ok", "✓ Saved"); }
+      if (unsent[id] === value) { delete unsent[id]; keep(); mark(id, "ok", "✓ Saved"); } setBtns();
     } catch (e) {
       if (e.offline) { mark(id, "bad", "No internet: saves later"); return false; }
       mark(id, "bad", "Not saved");
@@ -581,6 +637,7 @@ async function swAwake() {  // keep the screen on while it runs, where the phone
 function swShow() {
   const d = Math.floor(swMs() / 100), m = Math.floor(d / 600), h = Math.floor(m / 60), s = String(Math.floor(d / 10) % 60).padStart(2, "0");
   $("swT").textContent = h ? `${h}:${String(m % 60).padStart(2, "0")}:${s}` : `${m}:${s}.${d % 10}`;
+  $("swS").textContent = Math.floor(d / 10) + " s";  // the whole time in seconds too (his ask 2026-12-28)
 }
 let swRaf = 0;
 function swTick() { swShow(); swRaf = sw.from ? requestAnimationFrame(swTick) : 0; }  // draws only while running and on screen
