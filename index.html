@@ -54,6 +54,7 @@
   .got { display:block; font-size:13px; color:#137A2C; }
   /* Change above each number in Past: green = better, red = worse (his ask 2026-12-28) */
   .chg .who { width:32%; } .chg td, .chg th { padding:8px 6px; } .ch { display:block; font-size:12px; min-height:20px; margin-bottom:2px; white-space:nowrap; }
+  .new { display:inline-block; margin-left:6px; padding:0 5px; border-radius:6px; background:var(--gold); color:var(--dark); font-size:11px; font-weight:600; line-height:16px; vertical-align:middle; }
   .up, .down { padding:1px 5px; border-radius:8px; font-weight:600; white-space:nowrap; } .up { background:#8FE3A3; color:#06401A; } .down { background:#FFB4AB; color:#7A1010; } .flat { color:var(--muted); }
   .sum { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 4px 8px; font-size:14px; } .sum b { min-width:44px; }
   .btn { height:44px; padding:0 18px; border-radius:22px; border:none; background:var(--gold); color:var(--dark); font:600 16px Roboto,Arial,sans-serif; }
@@ -409,6 +410,9 @@ function summary(p) {  // "Dad: 4 better, 1 worse", only when something can be c
   return box;
 }
 
+// New = in no earlier workout's list (his ask 2026-12-28); #1 has nothing before it, so no marks there
+const isNew = (p, name) => p.n > 1 && !PLANS.some((q) => q.n < p.n && q.moves.some((m) => m[0] === name));
+
 function table(p, past, moves = p.moves, check = false) {  // check = stretches: a checkbox instead of a number
    // past: numbers only; past + being edited: boxes without goals
   const got = (data && data[p.n] && data[p.n].results) || {};
@@ -419,11 +423,11 @@ function table(p, past, moves = p.moves, check = false) {  // check = stretches:
     if (typeof mv === "string") { const c = t.insertRow().insertCell(); c.colSpan = 3; c.className = "grp"; c.textContent = mv; return; }
     const [name, dad, addie, how, sub] = mv;
     const r = t.insertRow(); r.className = "mv" + (sub ? " join" : "") + ((moves[i + 1] || [])[4] ? " lead" : "");
-    const b = el(how ? "button" : "span", "", name); r.insertCell().append(b);
+    const b = el(how ? "button" : "span", "", name); const nw = !check && isNew(p, name), mc = r.insertCell(); mc.append(b); if (nw) mc.append(el("span", "new", "new"));
     [["Dad", dad], ["Addie", addie]].forEach(([who, goal]) => {
       const c = r.insertCell(), cell = (check ? "Stretch: " : "") + name + "|" + who, id = p.n + "|" + cell, val = unsent[id] ?? got[cell] ?? "";
       if (past && open !== p.n) {
-        const x = chg && changeOf(p, name, who, goal); if (x) { const l = el("span", "ch"); l.append(chip(x.d, x.text)); c.append(l); }
+        const x = chg && changeOf(p, name, who, goal); if (x && !(nw && x.first)) { const l = el("span", "ch"); l.append(chip(x.d, x.text)); c.append(l); }
         c.append(val || "–"); return;
       }
       if (!past) c.append(el("span", "goal", goal));
