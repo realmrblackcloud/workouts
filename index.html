@@ -78,13 +78,13 @@
 </style>
 </head>
 <body>
-<div class="top"><div><h1>🏋️ Workouts</h1><div class="sub">Dad + Addie</div></div></div>
+<div class="top"><div><h1>🏋️ Workouts</h1><div class="sub">Dad + Addie</div></div><button class="btn" id="share" aria-label="Share finished workouts">Share</button></div>
 
 <div id="sw" role="group" aria-label="Stopwatch"><span id="swT" role="timer">0:00.0</span>
 <button class="btn quiet" id="swReset">Reset</button><button class="btn" id="swGo">Start</button></div>
 
 <section class="next" id="next"><h2>Next workout</h2><div class="in" id="nextIn"></div></section>
-<section class="past"><h2>Past workouts</h2><div class="in" id="pastIn"></div></section>
+<section class="past"><h2 id="pastH">Past workouts</h2><div class="in" id="pastIn"></div></section>
 
 <dialog id="dlg"><b>What day did you do it?</b><input type="date" id="day"><div class="row">
 <button class="btn quiet" id="no">Cancel</button><button class="btn" id="yes">Save</button></div></dialog>
@@ -235,6 +235,21 @@ PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5,
   ["Shoulder taps", "10 per side", "20", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."],
   ["Towel lat slides", "8", "8", "On the hard floor, lie on your stomach with a towel under your belly. Reach your arms up in a Y with your palms flat on the floor. Pull yourself forward, then push yourself back."],
 ] });
+// #6: same moves as #3, goals = what they did in #3 (his ask 2026-12-28)
+const GOALS6 = { // Dad, Addie
+  "Plank": ["76 s", "18 s"],
+  "Regular crunches": ["25", "20"],
+  "Reverse crunches": ["30", "20"],
+  "Bicycle crunches": ["40", "40"],
+  "Heel taps": ["24", "24"],
+  "Russian twists": ["50", "50"],
+  "Dead bugs": ["15", "50"],
+  "Lying leg raises": ["10", "10"],
+  "Flutter kicks": ["29", "40"],
+  "Glute bridges": ["20", "100"]
+};
+{ const core = PLANS.find((p) => p.n === 3);
+  PLANS.push({ ...core, n: 6, moves: core.moves.map(([name, dad, addie, ...rest]) => [name, ...(GOALS6[name] || [dad, addie]), ...rest]) }); }
 // Demo videos (his ask 2026-12-28): move or stretch name -> YouTube video, shown as a link in its description. No entry = no link.
 const VIDEOS = {
   "Horizontal arm swings (forward)": "dNTzkF2xoco",
@@ -323,7 +338,9 @@ const planFor = (n) => { const own = PLANS.find((p) => p.n === n); if (own) retu
 const API = "https://ovnycbmnplkdenlyylmf.supabase.co/functions/v1/workouts";
 const LIMIT = 5000;  // one save or load: usually under 1 s; first guess until there are real times
 const $ = (id) => document.getElementById(id);
-const key = new URLSearchParams(location.hash.slice(1)).get("k") || "";  // the private link's edit key; none = reading only
+// ?finished = the view the Share button sends: only finished workouts, reading only (his ask 2026-12-28)
+const FINISHED = new URLSearchParams(location.search).has("finished");
+const key = FINISHED ? "" : new URLSearchParams(location.hash.slice(1)).get("k") || "";  // the private link's edit key; none = reading only
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let data = null, edit = false, loadBad = false, open = 0;  // open = the past workout being edited
 try { data = JSON.parse(localStorage.getItem("workouts-last")); } catch (e) {}  // last seen numbers, shown until the fresh ones load
@@ -457,8 +474,9 @@ const nums = (done) => Object.keys(data || {}).map(Number).filter((n) => !!data[
 const nextN = () => Math.min(...nums(false));  // the lowest one not saved yet; Infinity = none
 function draw() {
   const nx = $("nextIn"), ps = $("pastIn"); nx.replaceChildren(); ps.replaceChildren();
-  if (loadBad) { const b = el("button", "btn quiet", "Couldn't load the saved numbers. Try again"); b.onclick = load; nx.append(b); }
-  const p = planFor(nextN());
+  if (loadBad) { const b = el("button", "btn quiet", "Couldn't load the saved numbers. Try again"); b.onclick = load; (FINISHED ? ps : nx).append(b); }
+  if (FINISHED && !loadBad && !nums(true).length) ps.append(el("p", "note", data ? "Nothing finished yet." : "Loading…"));
+  const p = FINISHED ? null : planFor(nextN());
   if (p) {
     nx.append(el("h3", "wk", title(p)));
     if (p.prep) nx.append(el("p", "prep", "🧹 " + p.prep));  // get the room ready first (his ask 2026-12-25)
@@ -534,6 +552,13 @@ async function finish(n, date, words) {
     return false;
   }
 }
+// Share: always the finished-only link, never this page's own address (it can hold the edit key)
+$("share").onclick = async () => {
+  const url = location.origin + location.pathname + "?finished";
+  if (navigator.share) { try { await navigator.share({ title: "Our finished workouts", url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link:", url); }
+};
+if (FINISHED) { $("next").hidden = $("sw").hidden = $("share").hidden = true; $("pastH").textContent = "Finished workouts"; }
 let dayN = 0;
 function askDay(n) { const d = new Date(); dayN = n; $("day").value = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-"); $("dlg").showModal(); }
 $("no").onclick = () => $("dlg").close();
