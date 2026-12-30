@@ -98,7 +98,7 @@
 <script>
 // Workouts rotate upper -> core -> lower (his ask 2026-12-25). Saving one makes the next number's row in the database by itself.
 // A number without its own entry here repeats the latest plan of its kind (5 = 2, 6 = 3, 7 = 4). To change a coming workout, add an
-// entry with its number; never change a done one's move names (its saved numbers go by name).
+// entry with its number. Goals go up by themselves to the most each did (goalOf). Never change a done one's move names (its saved numbers go by name).
 const PLANS = [
   { n: 1, kind: "", note: "Dad's right arm was strained, so he favored his left on pull-ups and the hang.",
     moves: [
@@ -241,21 +241,6 @@ PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5,
   ["Shoulder taps", "10 per side", "20", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."],
   ["Towel lat slides", "8", "8", "On the hard floor, lie on your stomach with a towel under your belly. Reach your arms up in a Y with your palms flat on the floor. Pull yourself forward, then push yourself back."],
 ] });
-// #6: same moves as #3, goals = what they did in #3 (his ask 2026-12-28)
-const GOALS6 = { // Dad, Addie
-  "Plank": ["76 s", "18 s"],
-  "Regular crunches": ["25", "20"],
-  "Reverse crunches": ["30", "20"],
-  "Bicycle crunches": ["40", "40"],
-  "Heel taps": ["24", "24"],
-  "Russian twists": ["50", "50"],
-  "Dead bugs": ["15", "50"],
-  "Lying leg raises": ["10", "10"],
-  "Flutter kicks": ["29", "40"],
-  "Glute bridges": ["20", "100"]
-};
-{ const core = PLANS.find((p) => p.n === 3);
-  PLANS.push({ ...core, n: 6, moves: core.moves.map(([name, dad, addie, ...rest]) => [name, ...(GOALS6[name] || [dad, addie]), ...rest]) }); }
 // Demo videos (his ask 2026-12-28): move or stretch name -> YouTube video, shown as a link in its description. No entry = no link.
 const VIDEOS = {
   "Horizontal arm swings (forward)": "dNTzkF2xoco",
@@ -403,6 +388,17 @@ function changeOf(p, name, who, goal) {  // null = nothing typed; {first} = noth
   }
   return { first: true, d: 0, text: "first count" };
 }
+// Goal = the most that person ever did of that move, all sets added up; it never drops (his ask 2026-12-29). The plan's own goal
+// counts when it's as high, or when there's no earlier number. A bare number gets the plan's words: "76" -> "76 s", "12" -> "12 per leg".
+function goalOf(p, name, who, plan) {
+  let best = plan, most = amount(plan) || 0;
+  nums(true).filter((x) => x < p.n).sort((a, b) => a - b).forEach((n) => {
+    const v = valOf(n, name, who), did = amount(v) || 0; if (did <= most) return;
+    const bare = parts(v).every((x) => /^[\d.]*$/.test(x)), per = (plan.match(/ per \w+$/) || [""])[0];
+    most = did; best = pretty(v) + (bare ? (isTime(plan) ? " s" : per) : "");
+  });
+  return best;
+}
 const chip = (d, text) => el("span", d > 0 ? "up" : d < 0 ? "down" : "flat", text);
 const changes = (p) => p.moves.filter((m) => typeof m !== "string").flatMap(([name, dad, addie]) =>
   [["Dad", dad], ["Addie", addie]].map(([who, goal]) => ({ name, who, c: changeOf(p, name, who, goal) }))).filter((x) => x.c);
@@ -483,7 +479,7 @@ function table(p, past, moves = p.moves, check = false) {  // check = stretches:
         const x = chg && changeOf(p, name, who, goal); if (x && !(nw && x.first)) { const l = el("span", "ch"); l.append(chip(x.d, x.text)); c.append(l); }
         c.append(pretty(val) || "–"); return;
       }
-      if (!past) c.append(el("span", "goal", goal));
+      if (!past) c.append(el("span", "goal", check ? goal : goalOf(p, name, who, goal)));
       if (!edit) { if (val) c.append(el("span", "got", check ? val : "Did: " + pretty(val))); return; }
       if (check) {
         const k = el("input", "chk"), l = el("label", "chkbox"); k.type = "checkbox"; k.checked = !!val; k.dataset.id = id;
