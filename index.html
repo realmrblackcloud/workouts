@@ -43,7 +43,7 @@
   .mv td:first-child button[aria-expanded="true"]::before { content:"▾ "; }
   tr.how td { border-top:none; padding-top:0; font-size:14px; color:#6B5B10; }
   .past tr.how td { color:var(--muted); }
-  .vid { display:flex; align-items:center; width:max-content; min-height:44px; font-weight:600; color:var(--green); } .past .vid { color:var(--gold); }
+  .vid { padding:0; border:none; background:none; font:inherit; display:flex; align-items:center; width:max-content; min-height:44px; font-weight:600; color:var(--green); } .past .vid { color:var(--gold); }
   /* moves that belong together (push-ups + knee push-ups): no line, less space (his ask 2026-12-25) */
   tr.lead td { padding-bottom:0; } tr.lead .st:empty { min-height:0; } .next tr.join td, .past tr.join td { border-top:none; padding-top:4px; }
   .who { width:29%; } td.grp { color:var(--gold); font-weight:600; padding-top:16px; }
@@ -73,6 +73,16 @@
   dialog { border:none; border-radius:16px; padding:18px; width:min(320px,90%); color:var(--ink); background:var(--cream); }
   dialog::backdrop { background:rgba(0,0,0,.6); }
   dialog input { width:100%; height:46px; font:inherit; font-size:17px; padding:0 10px; margin:10px 0 16px; border:1px solid #C9B65A; border-radius:8px; }
+  /* Videos: a list over the page, 👍 to the top, 👎 dimmed at the bottom (his ask 2026-12-31) */
+  #vids { width:min(480px,94%); max-height:86vh; padding:0 14px 14px; overflow-y:auto; overscroll-behavior:contain; }
+  .vhead { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 0 10px; background:var(--cream); font-size:17px; }
+  .vrow { display:flex; align-items:center; gap:4px; padding:8px 0; border-top:1px solid #E3D28A; }
+  .vgo { flex:1; min-width:0; display:flex; gap:10px; align-items:center; color:inherit; text-decoration:none; }
+  .vgo img { flex:none; width:112px; height:63px; object-fit:cover; border-radius:8px; background:#D9CB90; }
+  .vname { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; font-size:14px; font-weight:600; line-height:1.25; } .vby { display:block; margin-top:2px; font-size:12px; color:#6B5B10; overflow-wrap:anywhere; }
+  .vbtns { flex:none; display:flex; flex-direction:column; gap:4px; } .vm { width:44px; height:44px; padding:0; border:1.5px solid transparent; border-radius:12px; background:none; font-size:20px; } .vm:disabled { opacity:.4; }
+  .vm.good[aria-pressed="true"] { background:#8FE3A3; border-color:#137A2C; } .vm.poor[aria-pressed="true"] { background:#FFB4AB; border-color:#C62828; } .vrow.poor .vgo { opacity:.45; }
+  .verr { color:#C62828; font-size:14px; }
   dialog .row { display:flex; justify-content:space-between; }
   .stretch { margin:0 0 14px; } .stretch summary { font-weight:600; font-size:16px; padding:10px 4px; cursor:pointer; } .past .stretch summary { color:var(--gold); }
   .chkbox { display:inline-flex; align-items:center; width:48px; height:44px; cursor:pointer; } .chk { width:28px; height:28px; margin:0; accent-color:#137A2C; } .chk.bad { outline:2px solid #C62828; }
@@ -94,6 +104,8 @@
 
 <dialog id="dlg"><b>What day did you do it?</b><input type="date" id="day"><div class="row">
 <button class="btn quiet" id="no">Cancel</button><button class="btn" id="yes">Save</button></div></dialog>
+<dialog id="vids" aria-labelledby="vidsT"><div class="vhead"><b id="vidsT"></b><button class="btn quiet" id="vidsX">Close</button></div>
+<div class="verr" id="vidsE" role="alert" hidden></div><div id="vidsL"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
 // Workouts rotate upper -> core -> lower (his ask 2026-12-25). Saving one makes the next number's row in the database by itself.
@@ -241,87 +253,554 @@ PLANS.push({ ...PLANS.find((p) => p.n === 2), n: 5,
   ["Shoulder taps", "10 per side", "20", "In push-up position, tap each shoulder with the opposite hand. Addie: on knees."],
   ["Towel lat slides", "8", "8", "On the hard floor, lie on your stomach with a towel under your belly. Reach your arms up in a Y with your palms flat on the floor. Pull yourself forward, then push yourself back."],
 ] });
-// Demo videos (his ask 2026-12-28): move or stretch name -> YouTube video, shown as a link in its description. No entry = no link.
-const VIDEOS = {
-  "Horizontal arm swings (forward)": "dNTzkF2xoco",
-  "Horizontal arm swings (backwards)": "VFIoWrzfO3g",
-  "Vertical arm swings (alternating)": "s1aV-2tuUBw",
-  "Arm crossovers (alternating)": "Hg9q1TDB_EM",
-  "Full arm swings (forward)": "aPz_XCXu6S0",
-  "Full arm swings (backwards)": "-XNp5VeP9cE",
-  "Trunk rotations (alternating)": "EnJTqLyH9ZI",
-  "Banded dislocations": "Annb0cpxwzM",
-  "Banded pull aparts": "bYsgk9SrJ48",
-  "Banded external rotation (each arm)": "4fM554Org3o",
-  "Wall slides": "1UU4VvklQ44",
-  "Doorway chest stretch": "B9uY01NoqBg",
-  "Cross-body shoulder stretch": "Pg0JvLSfWwM",
-  "Overhead triceps stretch": "ohmRImmdo8I",
-  "Wall biceps stretch": "BzPzDuIn1PA",
-  "Child's pose": "kH12QrSGedM",
-  "Wrist stretch": "i-JV2PsFzWA",
-  "Neck tilt": "54y0JAT46vE",
-  "Hand press": "zQE5W6aZjeI",
-  "Push-ups": "WDIpL0pjun0",
-  "Knee push-ups": "WcHtt6zT3Go",
-  "Pull-ups (jump-assisted)": "wJuhX386xGg",
-  "Chair dips": "rjdpMVtMehw",
-  "Bar hang": "0HBhuaD_S7M",
-  "Pike push-ups": "XckEEwa1BPI",
-  "Towel door rows": "rloXYB8M3vU",
-  "Standing towel hammer curls (with leg)": "crj5Zqwbz1A",
-  "Sitting towel bicep curls (with leg)": "xSbJam_7uM0",
-  "Floor band pulls: above head": "OenTUhScNvg",
-  "Floor band pulls: behind head": "-XeR2jWE21o",
-  "Floor band pulls: below head": "aCb7WgxazzY",
-  "Floor band pulls: with back curl": "e6iQvzf_CdY",
-  "Y raises": "YpE7HmoJ2wY",
-  "T raises": "vI6kwBrkKJQ",
-  "W raises": "tl9GV1DjwYs",
-  "A raises": "J1wjDF-Giag",
-  "Shoulder taps": "wcKyqAMqueQ",
-  "Towel lat slides": "4ntNe4wxdpM",
-  "Cat-cow": "1Y0YjXS9sKI",
-  "Standing side bends (alternating)": "wY9nQ-yfRwo",
-  "Hip circles": "9WijvBkWGEo",
-  "Standing knee hugs (alternating)": "ovgnoeaaZRI",
-  "Pelvic tilts": "44D6Xc2Fkek",
-  "Cobra stretch": "BvpNNemd6DU",
-  "Knees to chest": "LugNxxfIdvo",
-  "Lying spinal twist": "mNdJti7ZwKI",
-  "Seated side stretch": "jKcHh78Y_JE",
-  "Kneeling hip flexor stretch": "34SlL-PPCWQ",
-  "Plank": "mH5Sfb_KTGg",
-  "Regular crunches": "0t4t3IpiEao",
-  "Reverse crunches": "XY8KzdDcMFg",
-  "Bicycle crunches": "HWX93vAoLvw",
-  "Heel taps": "w2Um9ULrcBI",
-  "Russian twists": "DJQGX2J4IVw",
-  "Dead bugs": "GbSC02oU3To",
-  "Lying leg raises": "JB2oyawG9KI",
-  "Flutter kicks": "K5wuM_gNWyw",
-  "Glute bridges": "wPM8icPu6H8",
-  "Marching in place (alternating)": "XrOxOD913yM",
-  "Leg swings (front to back)": "difYoBtZi2s",
-  "Leg swings (side to side)": "hgvZKZruwKQ",
-  "Ankle circles": "om1IAdzpKsg",
-  "Slow half squats": "njgjIZdpl50",
-  "Standing quad stretch": "zi5__zBRzYc",
-  "Hamstring stretch": "USWE5mCLIoE",
-  "Calf stretch": "f1HzSAuB-Vw",
-  "Figure four stretch": "Xb5gHdYtHnk",
-  "Butterfly stretch": "4J7kbCmPScQ",
-  "Wall sit": "cWTZ8Am1Ee0",
-  "Squats": "P-yaD24bUE8",
-  "Lunges": "g8-Ge9S0aUw",
-  "Step-ups": "wfhXnLILqdk",
-  "Calf raises": "k8ipHzKeAkQ",
-  "Sumo squats": "u2oXPmPH0hA",
-  "Side lunges": "Jg1fWjjQ8xE",
-  "Standing kickbacks": "pn2EZjEE_ZU",
-  "Side leg raises": "pNismoYr1Fg",
-  "Single-leg glute bridges": "fUOB9VcyvYo",
-  "Toe raises": "VzIcGAgBiaM",
+// Demo videos (his asks 2026-12-28 + 2026-12-31): move or stretch name -> its Videos list. No entry = no button. Never reuse a name for another move (marks go by name).
+const VIDEOS = {  // move: [YouTube id, name, channel, length], best match first
+  "Horizontal arm swings (forward)": [
+    ["dNTzkF2xoco", "How to do Arm Swings Out and In - Warm Up Exercise - Wellen", "Wellen", "1:18"],
+    ["62_B3lAiSz0", "Horizontal Arm Swings | Upper Body Warm Up | Kepione Move & Recover", "kepione", "0:14"],
+    ["StEb2CX9oQU", "Arm Swings Warm up/Cooldown", "Anne Craig", "0:16"],
+    ["b4qPjoB56Yg", "Horizontal Arm Swings Video Demonstration", "Will Martin", "0:32"],
+    ["a409q_ZUFVw", "Dynamic Warm Up Series: Arm Swings", "CafePhysio", "0:14"]
+  ],
+  "Horizontal arm swings (backwards)": [
+    ["VFIoWrzfO3g", "Dynamic Arm Swing Stretch", "Athletico Physical Therapy", "0:32"],
+    ["Y06u2ntGxwc", "Arm Swing To Chest Hug (Exercise Demo)", "The Barefoot Sprinter", "0:21"],
+    ["a409q_ZUFVw", "Dynamic Warm Up Series: Arm Swings", "CafePhysio", "0:14"],
+    ["arB299rMmEA", "Mobility Library: Over Under Arm Swings || Skyterra", "Skyterra Wellness Retreat", "0:44"],
+    ["GHQYDJdMlSA", "Arm Swings | MNS Fitness Demo", "MNS Fitness", "0:24"]
+  ],
+  "Vertical arm swings (alternating)": [
+    ["s1aV-2tuUBw", "How To: Alternate Arm Swings (Qigong Exercise)", "Live Lean TV Daily Exercises", "0:38"],
+    ["obIH0ICJwj0", "Arm Swings", "Ezia Coach", "0:11"],
+    ["Wdxf-7oguW0", "Walking Alternating Vertical Arm Swings", "FitPrograms", "0:18"],
+    ["StEb2CX9oQU", "Arm Swings Warm up/Cooldown", "Anne Craig", "0:16"],
+    ["wFFKUWzNmCM", "Warm up Exercise - Arm Swings", "Fierce Simplicity Swimwear", "0:38"]
+  ],
+  "Arm crossovers (alternating)": [
+    ["Hg9q1TDB_EM", "Arm Crosses Exercise", "Sworkit", "0:22"],
+    ["oHfSSF-U2zE", "Dynamic Warm-Up: ARM CROSSOVERS with @aj_johnsonpba", "Fast Track Physio", "0:38"],
+    ["VGO7d8S4bz8", "Warm Up: Cross Body Arm Swings", "Ilya's Movement Journey", "0:23"],
+    ["dNTzkF2xoco", "How to do Arm Swings Out and In - Warm Up Exercise - Wellen", "Wellen", "1:18"]
+  ],
+  "Full arm swings (forward)": [
+    ["aPz_XCXu6S0", "How To Do STANDING FORWARD ARM CIRCLES | Exercise Demonstration Video and Guide", "Live Lean TV Daily Exercises", "0:31"],
+    ["UVMEnIaY8aU", "Arm Circles Exercise", "Sworkit", "0:27"],
+    ["fKMJJYPMbsc", "How to do Arm Circles", "Get Strong with Emily", "0:34"],
+    ["hne3nHGXPRM", "Arm Circles (Exercise Library)", "Horton Barbell", "0:14"],
+    ["YeVCwHOrnl0", "How to do Forward Arm Circles | Movement Breakdown", "LivingFit", "1:01"]
+  ],
+  "Full arm swings (backwards)": [
+    ["-XNp5VeP9cE", "30 Seconds Arm Circles Backward Workout", "FitMind", "0:36"],
+    ["UVMEnIaY8aU", "Arm Circles Exercise", "Sworkit", "0:27"],
+    ["fKMJJYPMbsc", "How to do Arm Circles", "Get Strong with Emily", "0:34"],
+    ["gt8Eeujd9rw", "Posture Exercise - The Backwards Arm Circles", "Fitness For Freedom", "2:01"],
+    ["lieP5bZQSvc", "Arm Circles Forward & Backwards", "fueled couple", "0:13"]
+  ],
+  "Trunk rotations (alternating)": [
+    ["EnJTqLyH9ZI", "Standing Torso Rotations", "YST Exercises", "0:36"],
+    ["N2PSqabvrNU", "Standing Rotation Exercise for the Back", "Rehab My Patient", "0:43"],
+    ["dECwx-ga6Po", "How To Do A Standing Trunk Rotation", "Fifty Plus Fitness", "0:25"],
+    ["DOrTl70SyME", "standing trunk rotation", "Science of Exercise", "0:17"],
+    ["IhP0LP-wyxQ", "Trunk Rotation Exercise - Ask Doctor Jo", "AskDoctorJo", "0:27"]
+  ],
+  "Banded dislocations": [
+    ["Annb0cpxwzM", "Shoulder Dislocate Stretch with Resistance Band", "Brett Denton", "0:35"],
+    ["a9rqTzZaI7s", "Band Shoulder Dislocates", "STRONG ATHLETE", "0:45"],
+    ["2Yvkc77evN0", "How To Resistance Band Shoulder Dislocate", "ACT Fitness Academy", "2:55"],
+    ["OLfp3uNhJI0", "Banded shoulder dislocates with activation", "Tom Morrison", "1:39"],
+    ["hmIgcZgNPVk", "Band Shoulder Dislocates", "Theory of Motion Exercise Library", "0:19"]
+  ],
+  "Banded pull aparts": [
+    ["bYsgk9SrJ48", "How to Do Band Pull Aparts: A Guide from Physical Therapists", "Hinge Health", "1:12"],
+    ["stwYTTPXubo", "How To Do Banded Pull-Aparts", "Tangelo - Seattle Chiropractor + Rehab", "0:51"],
+    ["kZDAZFxA3-c", "How To Do Band Pull-Aparts THE RIGHT WAY!!", "Joe DeFranco", "3:59"],
+    ["kZNeqj-wtE0", "How to Do A Band Pull Apart - Posture Exercises - Wellen", "Wellen", "1:52"],
+    ["MnDpmNYUjbc", "Band Pull Apart", "Functional Bodybuilding", "0:15"]
+  ],
+  "Banded external rotation (each arm)": [
+    ["4fM554Org3o", "Shoulder External Rotation with Resistance Band", "Onyx Physical Therapy and Wellness", "0:19"],
+    ["8UZT_SElGlc", "How to Perform Banded Shoulder External Rotation to Strengthen your Rotator Cuff", "Momenta Chiropractic", "2:53"],
+    ["_UvmPNGtlPM", "Shoulder External Rotation with Resistive Band - Ask Doctor Jo", "AskDoctorJo", "0:38"],
+    ["ybNV36DoRfY", "Banded Shoulder External Rotation | Band | Strength and Conditioning Exercises", "Rehab My Patient", "0:40"],
+    ["BY7UKjJMx2A", "Correct Form for Shoulder External Rotation Strengthening | Tim Keeley | Physio REHAB", "Physio REHAB", "8:21"]
+  ],
+  "Wall slides": [
+    ["1UU4VvklQ44", "How to Perform Wall Angel for Tight Upper Back", "Vive Health", "1:17"],
+    ["dcSjjm8eOAs", "Wall Angel Exercises for Better Posture and Back Pain Relief", "Washington Park Chiropractic", "0:39"],
+    ["M_ooIhKYs7c", "How to do the Wall Angel for tight shoulders", "[BackSpace] Chiropractic Fitness TV", "1:31"],
+    ["ywYi4rBhRBQ", "How To Do Wall Angels - Tangelo Health", "Tangelo - Seattle Chiropractor + Rehab", "1:09"],
+    ["4Fm0gLIeVcU", "How To Perform The Wall Angel Exercise For Better Posture And Less Shoulder Pain", "Dr. Carl Baird", "2:14"]
+  ],
+  "Doorway chest stretch": [
+    ["B9uY01NoqBg", "Doorway Stretch", "Baptist Health", "0:59"],
+    ["Dmm8_S23I74", "Doorway Pec and Shoulder Stretch with Dr. Raz", "Center For Total Back Care", "1:29"],
+    ["CEQMx4zFwYs", "Doorway Pec Stretch", "MidwestOrtho", "0:45"],
+    ["M850sCj9LHQ", "How to Do a Doorway Pec Stretch Exercise | 90 Degrees Abduction | MedBridge", "Medbridge", "0:38"],
+    ["bZ-eaBPOGiM", "How to do Doorway Pec Stretch - Flexibility - Wellen", "Wellen", "1:11"]
+  ],
+  "Cross-body shoulder stretch": [
+    ["Pg0JvLSfWwM", "How To Do Cross Body Shoulder Stretch | Stretching Demo", "OriGym", "0:45"],
+    ["swvXpKN832E", "How to Properly Perform The Cross Body Stretch - Have You Been Doing It Wrong This WHOLE Time?", "[P]rehab", "0:22"],
+    ["uNmWSg705JA", "How To Do A Cross Body Shoulder Stretch | BluePhoenixFitness.com", "BluePhoenix Fitness", "1:47"],
+    ["TOCcgbqzq5g", "Cross Body Arm Stretch | Cardiac & Pulmonary Rehab | Hendricks Regional Health", "Hendricks Regional Health", "0:23"]
+  ],
+  "Overhead triceps stretch": [
+    ["ohmRImmdo8I", "Triceps Stretch", "EmergeOrtho-Triangle Region", "0:30"],
+    ["qsyrvNY8uBA", "Overhead Triceps Stretch", "Cumberland Chiropractic and Sports Medicine", "0:25"],
+    ["_IOHtPSYGbk", "Tricep Stretch", "React Physical Therapy", "0:21"],
+    ["MWzR-WE_nhU", "How to Do a Tricep Stretch: A Guide from Physical Therapists", "Hinge Health", "1:11"],
+    ["-7UYYTHcL94", "Overhead Triceps Stretch", "Daily Workout Builder", "0:25"]
+  ],
+  "Wall biceps stretch": [
+    ["BzPzDuIn1PA", "Wall Bicep Stretch", "LIVESTRONG", "1:05"],
+    ["GXuyltqfUh8", "BICEPS STRETCH", "Intense Physio", "0:11"],
+    ["lLExu9lFiQw", "Bicep stretch on wall", "Crossfit Stags & Does Cambridge", "0:34"],
+    ["7WiSuaPAorU", "A Simple Bicep Stretch Using a Wall", "ProCare Injury Specialists", "0:52"],
+    ["s3ZqnwVSgiI", "Bicep Stretch (on wall)", "FitLife Fitness, Aquatics and Physical Therapy", "0:41"]
+  ],
+  "Child's pose": [
+    ["kH12QrSGedM", "Child Pose", "Baptist Health", "0:49"],
+    ["nMp3MlTz9fA", "How to do a child's pose stretch", "Medibank", "0:22"],
+    ["_ZX_zTOBgp8", "How to do a Child's Pose Stretch | Proper Form & Technique | NASM", "National Academy of Sports Medicine (NASM)", "0:16"],
+    ["LZgABs0IggM", "How to Do a Child's Pose: A Guide from Physical Therapists", "Hinge Health", "1:08"],
+    ["2vJKSlfLX10", "Childs Pose", "Royal Free London NHS Foundation Trust", "1:17"]
+  ],
+  "Wrist stretch": [
+    ["i-JV2PsFzWA", "Wrist Flexor Stretches with Elbow Extension - Ask Doctor Jo", "AskDoctorJo", "0:29"],
+    ["oQCyZ7T-2DE", "Stretch of the Day - Wrist Flexor Stretch", "Feel Good Life with Coach Todd", "0:21"],
+    ["9Uoa0Abnrjo", "Wrist Flexor Stretch", "Whzan Digital Health", "0:18"],
+    ["63LEj3oP6lA", "WRIST FLEXOR STRETCH", "Muscle & Motion", "0:05"],
+    ["-lbnbcmlLnw", "Wrist Flexor Stretch - Wrist Mobility - CORE Chiropractic", "CORE Chiropractic", "0:43"]
+  ],
+  "Neck tilt": [
+    ["54y0JAT46vE", "Neck Side-Bend Stretch", "Coury & Buehler Physical Therapy", "0:36"],
+    ["A9S943jMPkg", "Ear to Shoulder Stretch", "Intermountain Health", "1:00"],
+    ["WgtMA-xi_EY", "Ear to Shoulder Stretch - Tips from Lydia Kepler, PTA at TherapyWorks/Vibrant Health Solutions", "Vibrant Health Solutions", "0:24"],
+    ["R0lkMPT53qA", "How to do a neck side bend stretch", "Rehab My Patient", "0:32"],
+    ["UUXUVFQS5u0", "Cervical Sidebend - Ask Doctor Jo", "AskDoctorJo", "0:25"]
+  ],
+  "Hand press": [
+    ["zQE5W6aZjeI", "How to improve hand grip strength", "Rehab My Patient", "0:28"],
+    ["YAWTMzZnIM4", "How to Use Grippers", "ehowhealth", "2:48"],
+    ["kq3zjEN_Fsc", "Hand Grip Exercise - How to Use Strengtheners", "Gadget Zone", "2:56"],
+    ["jeiJv-zhCjM", "Hand Gripper Exercises", "Total Fitness Bodybuilding", "5:16"],
+    ["14BjGShRiMs", "Hand Gripper Follow Along Workout - Strong & Vascular Forearms In 3mins.", "The Supple Strength", "6:37"]
+  ],
+  "Push-ups": [
+    ["WDIpL0pjun0", "How to do a Push-Up | Proper Form & Technique | NASM", "National Academy of Sports Medicine (NASM)", "0:14"],
+    ["IODxDxX7oi4", "The Perfect Push Up | Do it right!", "Calisthenicmovement", "3:38"],
+    ["mECzqUIDWfU", "How to do a proper push-up", "Yellow Dude", "1:15"],
+    ["i9sTjhN4Z3M", "The RIGHT Way To Do Push-Ups (PERFECT FORM)", "Mind Pump TV", "4:54"],
+    ["5eSM88TFzAs", "How to Do a Push Up Correctly", "P4P WORKOUTS", "0:51"]
+  ],
+  "Knee push-ups": [
+    ["WcHtt6zT3Go", "Wellness Wednesday: Give yourself 10 knee push-ups", "Mayo Clinic", "0:46"],
+    ["lFR1GWy1Dcs", "The Knee Push Up | How To Perform Without Shoulder Pain", "Dr. Carl Baird", "2:05"],
+    ["jWxvty2KROs", "How to Do：KNEE PUSH-UPS", "Leap Fitness", "0:57"],
+    ["bwWlK8f1-NM", "How to knee pushup tutorial and benefits", "SuperHuman Fitness", "0:45"],
+    ["utzhPQuXWcA", "Kneeling Push Up: how to do it perfectly and the three most common mistakes.", "Get Exercise Confident", "2:01"]
+  ],
+  "Pull-ups (jump-assisted)": [
+    ["wJuhX386xGg", "Jumping Pull-Up Technique", "Mako Athletics", "1:06"],
+    ["BLX0O9t51oQ", "Jumping Pull Ups", "Resolution CrossFit", "0:11"],
+    ["fKe5S1dd0fw", "Coaches Corner 16.1: Jumping Pull-ups", "CrossFit Games", "1:42"],
+    ["eRRmHSwl4EI", "Jumping Pull-Up", "OPEX Fitness", "0:15"],
+    ["oBIFjk3cSQ4", "Jumping Pull-up", "TrainFTW", "0:36"]
+  ],
+  "Chair dips": [
+    ["rjdpMVtMehw", "How to do a Triceps Dip on a Chair at Home", "Get Strong with Emily", "1:05"],
+    ["AWz_7B1cch0", "How To Properly Do Tricep Chair Dips - 3 Common Mistakes", "Coach Nick Fitness", "5:27"],
+    ["E7WwqwD7NWE", "The Right Way To Do Chair Tricep Dips (Beginner Friendly Guide)", "WorkoutEndomondo", "1:06"],
+    ["0326dy_-CzM", "How to Do Triceps Bench Dips", "LIVESTRONG", "1:48"],
+    ["BKoFxY0Xyh4", "Tricep Chair Dips", "Shawn Webb", "0:26"]
+  ],
+  "Bar hang": [
+    ["0HBhuaD_S7M", "Beginner Dead Hang Tutorial", "Maximus Pump", "2:06"],
+    ["IoCv4fN_m9s", "5 Dead Hang Mistakes (CAUSES INJURY!)", "The Senior Journal", "4:42"],
+    ["lR6fl7q2C5k", "How To Dead Hang The Right Way (Most People Get This Wrong)", "Dan's Protocol", "9:16"],
+    ["no_ZdiJsLu4", "Build Hanging From Zero! Great for beginners!", "Tom Morrison", "3:33"],
+    ["JsxK3qCQ7M4", "HANG FOR 100 SECONDS EVERYDAY | LIFE CHANGING RESULTS", "THENX", "6:26"]
+  ],
+  "Pike push-ups": [
+    ["XckEEwa1BPI", "How to do a Pike Push-Up", "National Academy of Sports Medicine (NASM)", "0:17"],
+    ["fXgou2W10ok", "How to Pike Push Up | Beginner (Progressions)", "The Bodyweight Process", "4:48"],
+    ["lIZ_C4VJnmc", "How to Master the Pike Pushup (Tutorial + Progressions)", "Chris Calisthenics", "4:32"],
+    ["226O2XfevJ0", "How To Do Pike Push Ups", "Calixpert", "1:50"],
+    ["x7_I5SUAd00", "Pike Pushup", "LivestrongWoman", "0:49"]
+  ],
+  "Towel door rows": [
+    ["rloXYB8M3vU", "How To Do Incline Rows With Minimal Equipment (Just a bed-sheet and a door) with Antranik", "Antranik Kizirian", "3:04"],
+    ["HtTDy-2GNTE", "Towel Rows", "Side Quest Fitness", "1:26"],
+    ["FEgNjEmb8Ao", "Towel Door Inverted Rows", "Henmi Strength and Conditioning", "1:24"],
+    ["LQ7b2VCAsdg", "Door Row-with towel.wmv", "truewayfitness", "0:36"],
+    ["k_bNrVhzQmU", "Door Towel Row", "Neuro Explosion - Performance Training", "1:07"]
+  ],
+  "Standing towel hammer curls (with leg)": [
+    ["crj5Zqwbz1A", "Towel Bicep Curl", "Rich Thaw", "0:33"],
+    ["crIlyqOfHmY", "Towel Self Resisted Bicep Curl", "Littauer Strength Training", "0:54"],
+    ["p8z4fhUWhP4", "How to Train the Biceps Without Weights - Towel Bicep Curls", "Mike Dewar | J2FIT Strength & Conditioning", "1:30"],
+    ["-ebg5l4uGvg", "Towel biceps curls", "Dominic Munnelly", "0:51"],
+    ["RVbYKwWwauU", "Towel Curls", "Baptist Health", "0:27"]
+  ],
+  "Sitting towel bicep curls (with leg)": [
+    ["xSbJam_7uM0", "Bicep Curl Towel Seated", "Neil Zietsman", "0:47"],
+    ["astPQqDb1s4", "Bodyweight Seated Bicep Curl - NO WEIGHTS NEEDED - Isometric Exercises", "Mike Dewar | J2FIT Strength & Conditioning", "1:04"],
+    ["3o_6m_8oiZc", "How to use a Towel to Work Out - Towellifting", "BarRookie", "10:52"],
+    ["ywwxbKpH3UY", "Beginner Calisthenics Biceps Exercises - Towel Curls (Home Bicep Exercises)", "Calisthenics Tribe", "0:40"],
+    ["e_cYNEaDZeg", "Towel Isometric Bicep Curl", "John Papp", "0:21"]
+  ],
+  "Floor band pulls: above head": [
+    ["OenTUhScNvg", "Prone Shoulder Band Pull-Apart", "Dr Pablo, the Performance Doc", "0:20"],
+    ["tzYip9kdVUU", "Banded Pull Aparts (Overhead) - Tutorial", "The Strength Institute", "0:56"],
+    ["va3Bwl5xs68", "Overhead Band Pull Aparts", "Athletes' Potential", "0:15"],
+    ["EOJSUUSAkNk", "How To Perform An Overhead Banded Pull Apart Exercise", "Dimitri Giankoulas", "1:12"]
+  ],
+  "Floor band pulls: behind head": [
+    ["-XeR2jWE21o", "Prone Banded Pull Apart / Behind the Neck (NEW 2021)", "Performance Care Clinics", "0:23"],
+    ["2AipppCygYw", "Prone Banded Lat Pull Down", "Dr. Brian Broussard, DPT - Alliance Regen & Rehab", "0:39"],
+    ["zeHxMcAetzE", "Prone Banded Pulldowns", "Integrated Strength", "0:50"],
+    ["lZEiAbIslrY", "Laying Mini Band Superman Lat Pulldowns", "Make It Train", "0:21"],
+    ["HfL6rI06lJI", "How To: Prone Lying Resistance Band Lat Pulldown", "Live Lean TV Daily Exercises", "1:04"]
+  ],
+  "Floor band pulls: below head": [
+    ["aCb7WgxazzY", "Prone Band Pull Apart", "RehabByMilos Pesic", "0:23"],
+    ["nxg_N6v3CLk", "Prone Band Pull Apart", "Nadena Health and Fitness App", "0:27"],
+    ["VsKTjaMFbEM", "Prone Banded Pull Apart with arm lift", "Praxis Physiotherapy", "0:10"],
+    ["tFx6SqBtVZE", "Prone Band Pull Apart", "Conor Sandford", "0:51"]
+  ],
+  "Floor band pulls: with back curl": [
+    ["e6iQvzf_CdY", "Superman Banded Pull Apart", "limitlesstenacity", "0:14"],
+    ["CYA6P5ca6aQ", "Superman Banded Pull-Aparts", "Matadors Rising", "0:10"],
+    ["gWDsde94AAU", "Band Superman Pull Apart", "Royal Strength", "0:06"]
+  ],
+  "Y raises": [
+    ["YpE7HmoJ2wY", "How to do a Prone Y Raise", "Get Strong with Emily", "0:35"],
+    ["QdGTI4Lshg4", "Prone Y T W", "The Active Life", "0:31"],
+    ["w1AWGKubE5U", "Prone Y Raise", "Performance Course", "0:10"],
+    ["juoKsTqy77E", "Y-Raise A.K.A. Prone V-Raise - Lower Trapezius Strengthening Exercise", "PhysioExercise", "0:45"],
+    ["TudaAEghZdY", "Prone Scapular Y Raise", "Momentum Physical Therapy and Performance Training", "0:39"]
+  ],
+  "T raises": [
+    ["vI6kwBrkKJQ", "Prone T Raises Tutorial | Strengthen Your Mid-Back, Shoulders, Help Improve Posture", "FitFx Training", "0:50"],
+    ["DQOdVlhZQAk", "How To Perform A Prone T Raise Exercise", "Dimitri Giankoulas", "0:43"],
+    ["jv_Qu4KLRp4", "Prone T Exercise For Physical Therapy", "Potomac Valley Orthopaedic Associates", "2:10"],
+    ["rKVuKuR4SA4", "Prone I's, T's, Y's - Physical Therapy Excercises", "TSAOG Orthopaedics & Spine", "2:04"],
+    ["tDqzIIFwKzE", "Prone T Raise", "3 Aces Training", "0:30"]
+  ],
+  "W raises": [
+    ["tl9GV1DjwYs", "Prone W Raises Tutorial | Strengthen Your Posture, Back, Shoulders, Improve Neck & Shoulder Pain", "FitFx Training", "0:48"],
+    ["QdGTI4Lshg4", "Prone Y T W", "The Active Life", "0:31"],
+    ["q-qFjjKl1Ko", "Prone W Raise – Fix Your Posture & Strengthen Your Upper Back", "Train With Cuz", "0:21"],
+    ["vVeE3oRKuF8", "How to Do: Prone W-Raises", "Global Fitness Club", "0:42"],
+    ["zqvIDdU3t1E", "Prone W Scapular Stabilization", "Healthfx Physiotherapy", "0:45"]
+  ],
+  "A raises": [
+    ["J1wjDF-Giag", "Prone A Lifts", "The Active Life", "0:24"],
+    ["QdGTI4Lshg4", "Prone Y T W", "The Active Life", "0:31"],
+    ["DC6xPHLVJLM", "Prone Shoulder Extension", "BSR Physical Therapy", "0:30"],
+    ["nbagmynlC8Y", "Prone shoulder extension", "TakapunaPhysio", "0:23"],
+    ["Yv6sUKOwOY8", "Prone ITWYs for Shoulder - Ask Doctor Jo", "AskDoctorJo", "1:27"]
+  ],
+  "Shoulder taps": [
+    ["wcKyqAMqueQ", "How to do Shoulder Taps | Mike Vazquez", "Bodybuilding.com", "0:44"],
+    ["amA9sc6dmH0", "Plank Shoulder Taps", "Foundation Chiropractic + Physiotherapy", "1:04"],
+    ["8rgurWd-PB8", "Plank Shoulder Taps", "The Active Life", "0:19"],
+    ["gKA5LBy7WAI", "How To Properly Do a Plank with Shoulder Taps - Strength Exercises - Wellen", "Wellen", "1:58"],
+    ["C6At19Q9i2Q", "Plank Shoulder Taps", "Functional Bodybuilding", "0:13"]
+  ],
+  "Towel lat slides": [
+    ["4ntNe4wxdpM", "No Pull-Up bar? No Problem - The Sliding Floor Pull-Up", "Tern Fitness", "0:59"],
+    ["q3mPrNeYwg8", "Lat Slide", "PUMPKING", "0:49"],
+    ["GO7aJNPqHKA", "Towel Lat Pulldown", "adrianleungfit", "0:24"],
+    ["Xdxwf-liFXw", "Sliding floor Pull up", "MONKEY 360", "0:11"],
+    ["GWzI5yWLAZI", "floor body slide pull up", "Fittrr Personal Training (Baukje de Haas)", "0:37"]
+  ],
+  "Cat-cow": [
+    ["1Y0YjXS9sKI", "How to Do a Cat Cow Stretch: A Guide from Physical Therapists", "Hinge Health", "1:03"],
+    ["vuyUwtHl694", "Cat Cow", "California Department of Public Health", "1:18"],
+    ["LIVJZZyZ2qM", "Cat - Cow Stretch", "Dr. Dawn | Stronger With Age", "0:15"],
+    ["fcnv4gyMzf8", "How to perform a cat cow stretch for back pain", "London Back Pain Clinic", "0:54"],
+    ["TK6tM059e8o", "Cat Cow Stretch | Relieve Back Pain with Leo Lopez", "Foothills Sports Medicine Physical Therapy", "0:44"]
+  ],
+  "Standing side bends (alternating)": [
+    ["wY9nQ-yfRwo", "Standing Side Bend Tutorial - Proper Form and Technique", "Runna", "0:28"],
+    ["xt7-316u0M4", "Standing Side Stretch", "Bearsden Osteopaths", "0:31"],
+    ["NTfHfoMg1qA", "Side-Bend Stretch – Your Exercise Solution (YES)", "Arthritis Foundation", "0:52"],
+    ["RfuiraEgKcY", "How to Do：STANDING SIDE BEND", "Leap Fitness", "0:48"],
+    ["ed8Af51FKR4", "Standing Side Bend", "FIX Medical Group", "0:44"]
+  ],
+  "Hip circles": [
+    ["9WijvBkWGEo", "Hip Circles", "Fit For Keeps", "0:27"],
+    ["OvJMG4_nMFc", "Standing Hip Circles", "Coach Alyssa Chang", "2:08"],
+    ["qkrJXGVj_OQ", "Warm-up Exercise - Hip Circles", "Live to Move Physical Therapy & Wellness", "0:36"],
+    ["oU_oVMJL3-8", "Standing Hip Circles", "Dr. Ben Kim", "1:06"],
+    ["yFi1FDOFXq0", "Standing Hip Circles", "Juniper Strength & Recovery Studio", "0:49"]
+  ],
+  "Standing knee hugs (alternating)": [
+    ["ovgnoeaaZRI", "How To Do STANDING KNEE HUGS | Exercise Demonstration Video and Guide", "Live Lean TV Daily Exercises", "0:42"],
+    ["WrfBFeckwjg", "How to do a knee hug standing or laying down for dynamic stretching", "Nove Yoga", "1:21"],
+    ["DntuzvyLS3o", "Knee hug - warmup exercise", "Pat Carr", "0:15"],
+    ["JivfaOXhTNs", "DPT Walking Knee Hug", "DeWitt Physical Therapy", "0:24"],
+    ["eLwUaJJvMDo", "Marines Force Fitness-Walking Knee Hug", "U.S. Forces Fitness", "0:30"]
+  ],
+  "Pelvic tilts": [
+    ["44D6Xc2Fkek", "How to do a pelvic tilt lying down", "Rehab My Patient", "0:36"],
+    ["u0AJnVg0tcc", "Pelvic tilts", "Canadian Chiropractic Guideline Initiative (CCGI)", "0:26"],
+    ["zHfuVboAWVM", "Posterior Pelvic Tilt", "Hope Physical Therapy and Aquatics", "0:24"],
+    ["UYRja_ixRjY", "Supine pelvic tilts with bent knees: Technique video", "Mathew Hawkes", "1:13"],
+    ["Xquihgh1EAg", "Supine Pelvic Tilt", "Gonzaba Medical Group", "1:33"]
+  ],
+  "Cobra stretch": [
+    ["BvpNNemd6DU", "Sphinx Stretch", "The Jordy PT", "0:05"],
+    ["KWi1YgyxDaQ", "Sphinx Pose for Core Strength", "Vive Health", "1:28"],
+    ["Nd3j6Avtv6Q", "COBRA STRETCH", "Atomic Athlete", "0:16"],
+    ["vo1V3Q-PD78", "How To Do Sphinx Pose or Salamba Bhujangasana?", "Yoga with Shvasa", "0:27"],
+    ["k48O2CxvZ3o", "Cobra Workout Tutorial | Cobra Pose How-To For Beginners| Workout At Home With Body By Yoga", "Body By Yoga", "1:25"]
+  ],
+  "Knees to chest": [
+    ["LugNxxfIdvo", "Double Knee to Chest", "Baptist Health", "0:42"],
+    ["4l7P8Xhn224", "How to do Double Knee to Chest Stretch - Flexibility Exercise - Wellen", "Wellen", "1:18"],
+    ["pmiQHWhSefY", "Single and Double Knee to Chest Stretch", "Dr. Daniel Birch", "2:00"],
+    ["pdHI2840rEM", "Double Knee to Chest Exercise (for lower back pain)", "Vive Health", "1:21"],
+    ["5R7eWaNWO3U", "Double Knee to Chest - Ask Doctor Jo", "AskDoctorJo", "0:29"]
+  ],
+  "Lying spinal twist": [
+    ["mNdJti7ZwKI", "Supine Spinal Twist for Spine Mobility", "Vive Health", "1:16"],
+    ["G28BnPX-tlA", "How to Do a Supine Twist | Health", "Health", "0:53"],
+    ["ezyMaQEaVaI", "How to do Supta Matsyendrasana - Supine Spinal Twist - Beginners Yoga", "Yoga & You", "2:14"],
+    ["B2YBWYQ8hDE", "Supine Spinal Twist Static Stretch", "Get Strong with Emily", "0:14"],
+    ["TeAhhVD2q1c", "Core Exercise: Supine Twist", "Children's Hospital Colorado", "0:51"]
+  ],
+  "Seated side stretch": [
+    ["jKcHh78Y_JE", "How to Do：SEATED SIDE BEND", "Leap Fitness", "0:40"],
+    ["mY0uoK8_8AQ", "How to Do：CROSS LEG SIDE BEND", "Leap Fitness", "0:36"],
+    ["RTZf-pIlaWg", "How to do seated side bend pose.", "Cleveland Clinic", "0:16"],
+    ["zcwkNF_eWe4", "How to do: SEATED SIDE BEND (SUKHASANA VARIATION SIDE BEND)", "Karina Fit", "0:07"],
+    ["uY3OnQ1nb9I", "How to Do Seated Side Bend", "Blind Athletes Exercise", "1:27"]
+  ],
+  "Kneeling hip flexor stretch": [
+    ["34SlL-PPCWQ", "Kneeling Hip Flexor Stretch", "MGHOrthopaedics", "0:44"],
+    ["ktgtEWGhFd8", "How to PROPERLY Perform the Kneeling Hip Flexor Stretch With Good Form (For Tight Hip Flexors)", "Gerardi Performance", "0:20"],
+    ["Q4Ko275cluo", "Kneeling hip flexor stretch", "Competitive EDGE PT (Short Form Content)", "1:34"],
+    ["bnVfloe6yTo", "Half Kneeling Hip Flexor Stretch", "Pursuit Fitness", "0:33"],
+    ["gqoPYLUgP48", "Bulletproof Step-by-step Guide to the Half Kneeling Hip Flexor Stretch\" [stretching advice]", "[P]rehab", "1:00"]
+  ],
+  "Plank": [
+    ["mH5Sfb_KTGg", "How to do a Forearm Plank | The Right Way | Well+Good", "Well+Good", "1:42"],
+    ["A2b2EmIg0dA", "How To Plank (Proper Form | Cues | Progressions)", "E3 Rehab", "4:00"],
+    ["3QZlgJ40LfU", "Demonstration of a Forearm Plank", "Hospital for Special Surgery", "0:24"],
+    ["6LqqeBtFn9M", "How to do the perfect PLANK: technique and common mistakes", "Get Exercise Confident", "2:45"],
+    ["pvIjsG5Svck", "Core Exercise: Plank", "Children's Hospital Colorado", "1:06"]
+  ],
+  "Regular crunches": [
+    ["0t4t3IpiEao", "How To Do Crunches | The Right Way | Well+Good", "Well+Good", "1:07"],
+    ["MKmrqcoCZ-M", "How to Do a Stomach Crunch Properly | Gym Workout", "Howcast", "1:11"],
+    ["Xyd_fa5zoEU", "How to Do Crunches", "LIVESTRONG", "1:27"],
+    ["1V4RXxLHNCY", "How to do a Perfect Crunch", "BananaManaTV", "2:40"],
+    ["NGRKFMKhF8s", "How To: Floor Crunch", "ScottHermanFitness", "2:03"]
+  ],
+  "Reverse crunches": [
+    ["XY8KzdDcMFg", "How To Do A Reverse Crunch", "PureGym", "0:21"],
+    ["ue6j6k0Vgbc", "Reverse Crunch | Core & Ab Strength Exercise Tutorial", "Lift With Michelle - Exercise Form Tutorials", "1:33"],
+    ["fhrkw1aaP8k", "Lower Ab Exercise Mistakes (REVERSE CRUNCH!)", "ATHLEAN-X™", "5:45"],
+    ["TJO19eOmax0", "Reverse Crunch", "PrayFit", "0:30"],
+    ["yH-oSzE5_g0", "How to do a Reverse Crunch | The Right Way | Well+Good", "Well+Good", "2:29"]
+  ],
+  "Bicycle crunches": [
+    ["HWX93vAoLvw", "How to Do Bicycle Crunches: A Guide from Physical Therapists", "Hinge Health", "1:07"],
+    ["eqg47ZuGZXQ", "Strengthening the core: Bicycle Crunch", "UCLA Health", "0:59"],
+    ["VaL7XWK3MVE", "How to Do a Bicycle Crunch Exercise | 30 Seconds | MedBridge", "Medbridge", "0:28"],
+    ["cbKIDZ_XyjY", "Bicycle Crunch", "Wodstar", "0:11"],
+    ["wpRI3xBhJmo", "How To Do A Bicycle Crunch | The Right Way | Well+Good", "Well+Good", "1:41"]
+  ],
+  "Heel taps": [
+    ["w2Um9ULrcBI", "Heel taps", "CSIRO Total Wellbeing Diet", "0:27"],
+    ["chSqDPqPeys", "Heel Tap Crunch", "CTStrainright", "0:28"],
+    ["cxnem9LfnZQ", "Heel Tap Abdominal Exercise Technique", "Vitality Fit TV", "0:52"],
+    ["9bR-elyolBQ", "How to Do: HEEL TOUCH", "Leap Fitness", "0:51"],
+    ["IVppNiu0hvw", "Alternate Heel Taps - Strengthen Core & Obliques Without Neck or Back Pain", "Dr. Jess Harvey, Osteopath & Health Coach", "2:23"]
+  ],
+  "Russian twists": [
+    ["DJQGX2J4IVw", "How to Do: RUSSIAN TWIST", "Leap Fitness", "0:35"],
+    ["hg7xqoWmYhw", "Bodyweight   Russian Twist", "Tough'n Up Training", "0:22"],
+    ["NmzEBlYTR0s", "Bodyweight Russian Twist", "Functional Bodybuilding", "0:14"],
+    ["9V9csctSKj0", "How To Do The Russian Twist Properly & The Best Progression For Beginners", "Fit Father Project - Fitness For Busy Fathers", "4:26"],
+    ["fCHFQTBqm-U", "How to PROPERLY Do Russian Twists For ABS (FIX THIS NOW!)", "Colossus Fitness", "3:10"]
+  ],
+  "Dead bugs": [
+    ["GbSC02oU3To", "How to Do a Dead Bug: A Guide from Physical Therapists", "Hinge Health", "1:13"],
+    ["o4GKiEoYClI", "Dead Bug Exercise For Core Stability  | Pursuit Physical Therapy", "Pursuit Physical Therapy", "0:21"],
+    ["zechBkcIMf0", "The Dead Bug Exercise - The Key to Core Strength and Back Relief", "Southern California University of Health Sciences", "2:22"],
+    ["JrcoGEZn6L4", "Dead Bug Exercise For Beginners | Positioning, Progressions, and Common Mistakes", "Dr. Carl Baird", "5:55"],
+    ["UIL7VI5_EQg", "Beginners Dead Bug", "LARPhysicalTherapy", "2:44"]
+  ],
+  "Lying leg raises": [
+    ["JB2oyawG9KI", "How to Do Leg Raises", "LIVESTRONG", "1:14"],
+    ["xJJu-WiROM8", "How To Perform The Lying Leg Raise Exercise", "Dimitri Giankoulas", "0:59"],
+    ["Wp4BlxcFTkE", "Lying Leg Raises", "LivestrongWoman", "0:42"],
+    ["3oIpxsn6FxQ", "Perfect Lying Leg Raises Form to Strengthen Your Core & Avoid Back Pain", "Mobility Doc", "2:15"],
+    ["l4kQd9eWclE", "How to Do a Leg Raise | Ab Workout", "Howcast", "1:25"]
+  ],
+  "Flutter kicks": [
+    ["K5wuM_gNWyw", "How to Do: FLUTTER KICKS", "Leap Fitness", "0:44"],
+    ["p2zYj3_5zl4", "How To Do Flutter Kicks/Leg Flutters Correctly (Foxy Legs + Abs Workout)", "Elite Fit with Andrea Jean", "1:50"],
+    ["ANVdMDaYRts", "How To: Flutter Kicks", "ScottHermanFitness", "2:01"],
+    ["ZEjloSZwXqI", "FLUTTER KICK", "Atomic Athlete", "0:22"],
+    ["ZB1SwBRVLCc", "How to do Flutter Kicks by Wodstar", "Wodstar", "0:17"]
+  ],
+  "Glute bridges": [
+    ["wPM8icPu6H8", "How To Do A Glute Bridge | The Right Way | Well+Good", "Well+Good", "2:09"],
+    ["OUgsJ8-Vi0E", "How to Perform the Perfect Glute Bridge", "Airrosti Rehab Centers", "2:20"],
+    ["L9KZfxT654Y", "Glute Bridge Tutorial - Proper Form and Technique", "Runna", "0:26"],
+    ["sh63qy5EV_8", "Glute Bridge Exercise Demo", "Redefined Health", "0:50"],
+    ["Q_Bpj91Yiis", "Glute Bridge Exercise - The correct way of doing it", "PostureFlow", "6:40"]
+  ],
+  "Marching in place (alternating)": [
+    ["XrOxOD913yM", "High knee march in place", "Kempf Fitness Professional", "0:26"],
+    ["-aQbL65YHR0", "How To Do High Knee March | Exercise Demo", "OriGym", "0:08"],
+    ["PMH93NLdnbk", "high knee march", "BalancePFT", "0:16"],
+    ["a3jfCNgbOo8", "High Knee March", "CresseyPerf", "0:35"],
+    ["dt7FAEYRLC4", "How to March in Place & High Jog | Boot Camp Workout", "Howcast", "1:39"]
+  ],
+  "Leg swings (front to back)": [
+    ["difYoBtZi2s", "How To Do Leg Swings", "PureGym", "0:24"],
+    ["E68-pMl1Im8", "Leg Swings   Front to back", "Live Being Fit", "0:26"],
+    ["naW8u72lOzI", "3. Leg Swings - Active Warm-Up - Fully Fit by Runner's World", "3v", "0:51"],
+    ["UN9j_8l3keM", "Leg Swing, Front to Back", "The Sustainable Training Method", "0:58"],
+    ["pNOs9cFdkGU", "Leg swings Warm up", "Anne Craig", "0:17"]
+  ],
+  "Leg swings (side to side)": [
+    ["hgvZKZruwKQ", "Side Leg Swings - Dynamic running warm up", "Spire Injury Clinic", "1:05"],
+    ["unBmbI1nTQw", "Lateral Leg Swings | Leg Workout Warmup | Hip Mobility", "Commit To Life Fitness", "1:07"],
+    ["LG1jdykXc8M", "Warm up - Lateral leg swings", "TurnFit - Vancouver Personal Trainers", "0:38"],
+    ["5kvva8R6AOk", "Leg Swings, Side to Side", "Training Day - Online Coaching", "0:24"],
+    ["64FhHrDsTeg", "Lateral Leg Swing", "The Active Life", "0:17"]
+  ],
+  "Ankle circles": [
+    ["om1IAdzpKsg", "Ankle Circles (Exercise Demo)", "The Barefoot Sprinter", "0:22"],
+    ["mzTQGYGI0Ng", "Ankle Circles - Ask Doctor Jo", "AskDoctorJo", "0:32"],
+    ["uV0I5adTRXw", "Ankle Circles", "MyMichiganHealth", "0:27"],
+    ["RI4BJd1oKCI", "How to Do Ankle Circles", "Your House Fitness", "0:50"],
+    ["7l_r2LBD2t4", "Ankle pumps and circles", "The Doctors of Physical Therapy", "0:23"]
+  ],
+  "Slow half squats": [
+    ["njgjIZdpl50", "Half Squats", "Health Shots", "0:17"],
+    ["zWvxJ7bBMmU", "Bodyweight Half Squat", "Onsight Fitness", "0:07"],
+    ["jtZciPEaYzo", "How to do a Half-Squat without Dumbbells: Health e-University", "Health e-University", "1:40"],
+    ["ONhZbnaY-Xw", "How To Do Bodyweight Half Squat For Beginners", "Velislav Stoykov", "2:32"],
+    ["5K8wzyCXUnY", "How And Why You Should Be Doing Half Squats", "David Duncan", "1:06"]
+  ],
+  "Standing quad stretch": [
+    ["zi5__zBRzYc", "Standing Quadricep Stretch", "Baptist Health", "0:44"],
+    ["UZ-GSxmr2zs", "Standing Quad Stretch", "HealthFit Physical Therapy & Chiropractic Pasadena", "0:28"],
+    ["JwaniMkYBCc", "Standing Quad Stretch", "SportsMD", "1:14"],
+    ["j-KreYRNOCc", "Standing Quad Stretch", "MGHOrthopaedics", "0:33"],
+    ["2_pr9-LDUSQ", "How to Do the Standing Quad Stretch", "LIVESTRONG", "1:29"]
+  ],
+  "Hamstring stretch": [
+    ["USWE5mCLIoE", "Seated Single Leg Hamstring Stretch", "Ignite Fitness Apex", "0:32"],
+    ["vC_MRFVreq8", "Single Leg Hamstring Stretch", "WorkoutsbyDavid", "0:27"],
+    ["aJvfeuu71gw", "Hamstring Stretch Seated", "Hope Physical Therapy and Aquatics", "0:24"],
+    ["WPRr_n-aKf8", "Seated Single Leg Hamstring Stretch", "Higher Ground Performance", "1:12"],
+    ["_Ivm4C53zBQ", "How to Do a Seated Single Leg Hamstring Stretch", "Your House Fitness", "1:01"]
+  ],
+  "Calf stretch": [
+    ["f1HzSAuB-Vw", "Standing Wall Calf Stretch", "FitnessBlender", "0:31"],
+    ["tUA4MO1kXV8", "Wall calf stretch for calf pain", "The Running PTs", "0:33"],
+    ["mafo7o7OnFo", "Standing Calf Stretch (HSS)", "Hospital for Special Surgery", "0:24"],
+    ["trC42QD0wQI", "Calf Stretch", "Sheffield Teaching Hospitals NHS Foundation Trust", "1:17"],
+    ["4fwN8uiF7z8", "Stretch Your Calves Against The Wall (CORRECTLY)", "Movement Project PT", "2:36"]
+  ],
+  "Figure four stretch": [
+    ["Xb5gHdYtHnk", "Figure 4 stretching", "Canadian Chiropractic Guideline Initiative (CCGI)", "0:48"],
+    ["xVq2-g_leTI", "Supine Piriformis Stretch (Figure 4)", "Catalyst Physical Therapy & Wellness", "0:32"],
+    ["THeoEsh_Trw", "Supine Piriformis Stretch (figure four stretch)", "FitLife Fitness, Aquatics and Physical Therapy", "1:13"],
+    ["E6sqUHFt6Ng", "Figure 4 (Piriformis) Stretch for Sciatica Pain", "Vive Health", "1:32"],
+    ["SSbRKbeoFCs", "Supine Figure 4 Stretch", "E3 Rehab Exercise Library", "0:16"]
+  ],
+  "Butterfly stretch": [
+    ["4J7kbCmPScQ", "How to do a butterfly stretch", "Medibank", "0:23"],
+    ["cfJcO7gi3zw", "BUTTERFLY STRETCH", "Atomic Athlete", "0:14"],
+    ["MdE_Cj6ChLo", "Butterfly Stretch for Better Hip Mobility - CORE Chiropractic", "CORE Chiropractic", "1:01"],
+    ["gF2si3AeR2E", "Stretch to Open the Inner Thighs AND How to do it CORRECTLY", "Strength Side", "4:46"],
+    ["MHwUChXNy-Y", "How to Do a Butterfly Stretch: A Guide from Physical Therapists", "Hinge Health", "1:10"]
+  ],
+  "Wall sit": [
+    ["cWTZ8Am1Ee0", "How to Do a Wall Sit Exercise | 30 Seconds | MedBridge", "Medbridge", "0:28"],
+    ["eb7vLD6V-iU", "How To Do A Wall Sit | Chelmsford Physio", "Chelmsford Physio", "0:34"],
+    ["JaZNYM3zAP0", "How To Do a Wall Sit | The Right Way | Well+Good", "Well+Good", "1:40"],
+    ["Me0aYi81ick", "The Right and Wrong Way to Do a Wall Squat - Which is Best for You?", "Feel Good Life with Coach Todd", "4:33"]
+  ],
+  "Squats": [
+    ["P-yaD24bUE8", "Bodyweight Squat Tutorial - Proper Form and Technique", "Runna", "0:47"],
+    ["8uoaYwS6iFM", "Squat (Bodyweight) | Fit for the 500 | IU Health Sports Performance", "IU Health", "1:10"],
+    ["HFnSsLIB7a4", "Everyone should do this Basic Squat: Here's How", "Strength Side", "6:12"],
+    ["ckvHymGK3s0", "The Air Squat | Beginner Bodyweight Squat Variation", "Dr. Carl Baird", "0:55"],
+    ["l83R5PblSMA", "Leg exercise - How to bodyweight squat", "PureGym", "0:17"]
+  ],
+  "Lunges": [
+    ["g8-Ge9S0aUw", "How To Do A Forward Lunge", "PureGym", "0:26"],
+    ["vGwJJzvSJ5k", "Body Weight Forward Lunge", "Functional Effect Fitness & Rehabilitation", "0:19"],
+    ["fqKK8YJmx4A", "Bodyweight Forward Lunge", "Body Solutions London", "0:18"],
+    ["B7VQJiVv3xw", "How To Do A FORWARD LUNGE | Exercise Demonstration Video and Guide", "Live Lean TV Daily Exercises", "0:44"],
+    ["0RqJM6GM5bg", "Alternating Forward Lunge Bodyweight", "Functional Bodybuilding", "0:13"]
+  ],
+  "Step-ups": [
+    ["wfhXnLILqdk", "Step Up Exercise | Osteoarthritis Physiotherapy", "Cornerstone Physiotherapy", "0:14"],
+    ["VJtMb2im41c", "How to Do Step Ups the Right Way [Morning Exercises At Home]", "Babylon", "1:19"],
+    ["elhu-WC1qk4", "Proper Step Ups/Downs", "[P]rehab", "0:44"],
+    ["WCFCdxzFBa4", "How to do the STEP UP: technique and common mistakes", "Get Exercise Confident", "2:52"],
+    ["T7PT5nVHE6s", "Step Up", "Royal Free London NHS Foundation Trust", "1:30"]
+  ],
+  "Calf raises": [
+    ["k8ipHzKeAkQ", "Exercises with an Athletic Trainer: Standing Calf Raises", "Children's Hospital Colorado", "1:02"],
+    ["Km0QS46bTEA", "Standing calf raises", "Balance In Motion", "0:12"],
+    ["CtyIVeJH6lI", "You're Doing Calf Raises WRONG | The Correct Way Taught By Physical Therapist", "Rehab and Revive", "1:48"],
+    ["eMTy3qylqnE", "Calf Raise Exercise Demo", "Redefined Health", "0:32"],
+    ["_5R7wFS6l9o", "Bodyweight Calf Raises", "IKON Fitness", "0:38"]
+  ],
+  "Sumo squats": [
+    ["u2oXPmPH0hA", "How to Do Sumo Squats: A Guide from Physical Therapists", "Hinge Health", "1:02"],
+    ["d8AkcODKBH0", "HOW TO: SUMO SQUAT BODYWEIGHT IN 1 MIN", "DOP Strength", "0:39"],
+    ["kjlfpqXnyL8", "How To Do A Sumo Squat | The Right Way | Well+Good", "Well+Good", "1:50"],
+    ["ojGRaPrPGww", "Bodyweight Sumo Squat", "Avid Fitness", "1:01"],
+    ["jd8M2Vg05co", "Sumo Squats | Bodyweight exercises", "Mark Lauren", "0:09"]
+  ],
+  "Side lunges": [
+    ["Jg1fWjjQ8xE", "Bodyweight Side Lunge", "Latitude 32 Fitness", "1:16"],
+    ["tmhESsZcpDY", "Bodyweight Lateral Lunge", "E3 Rehab Exercise Library", "0:13"],
+    ["rvqLVxYqEvo", "How to Do Side Lunges for Lean Legs | Health", "Health", "0:59"],
+    ["vwK7vZNQwUI", "Lateral lunge - how to do it right.", "Revival Performance Physical Therapy", "3:02"],
+    ["t8BrYuUVQl0", "Body weight Side Lunge", "John Ferraro", "0:23"]
+  ],
+  "Standing kickbacks": [
+    ["pn2EZjEE_ZU", "How to Do：STANDING GLUTE KICKBACKS", "Leap Fitness", "0:49"],
+    ["iN5fLp3hm4w", "Standing Bodyweight Glute Kickbacks (Exercise Tutorial + Form Tips) | Team Evolve", "Vivian Ngo", "1:47"],
+    ["9YZMkQwG5wo", "Standing Glute Kickbacks", "MAB FIT", "0:16"],
+    ["tUG0Lh0v7A4", "Standing Bodyweight Glute Kickbacks", "Mad Kat Fit", "0:47"],
+    ["FOmfouc_qVc", "Standing Glute Kickbacks | 2 bodyweight variations", "Allison Ethier", "2:23"]
+  ],
+  "Side leg raises": [
+    ["pNismoYr1Fg", "Pelvic health education Side lying leg lift", "Sheffield Teaching Hospitals NHS Foundation Trust", "1:03"],
+    ["DA4FVJH2PnU", "Side Lying Leg Raises", "The Active Life", "0:24"],
+    ["-rDiQXjeXO0", "Foolproof Guide to Side Lying Hip Abduction", "[P]rehab", "0:48"],
+    ["VlwBJE1WtOQ", "How to Do：SIDE-LYING LEG LIFT", "Leap Fitness", "0:48"],
+    ["bBH0NetEo4E", "Side lying leg lifts done correctly to isolate the glutes", "Perfecting Movement", "1:31"]
+  ],
+  "Single-leg glute bridges": [
+    ["fUOB9VcyvYo", "How to Do a Single-Leg Bridge: A Guide from Physical Therapists", "Hinge Health", "1:04"],
+    ["AVAXhy6pl7o", "Strengthening Exercise for ACL: Single Leg Bridge", "MedStar Health", "0:27"],
+    ["VUl8R0kn6v4", "Single Leg Glute Bridge Tutorial - Proper Form and Technique", "Runna", "0:20"],
+    ["yFNjwkUNIao", "How To Single Leg  Glute Bridge Properly", "Michael Hermann | Performance Revolution", "2:42"],
+    ["_K_di6h2-Wg", "How to do a Single-Leg Glute Bridge | The Right Way | Well+Good", "Well+Good", "3:29"]
+  ],
+  "Toe raises": [
+    ["VzIcGAgBiaM", "Tibialis Wall Raises (Exercise Demo)", "The Barefoot Sprinter", "0:26"],
+    ["OPEuhclsTUQ", "Tibialis Raise", "Wade Bass", "0:42"],
+    ["nQKgHwi8W9E", "Wall Tibialis Raise", "PrimeMVMNT", "0:24"],
+    ["O8ZcXfwFuqs", "Wall tibialis raise - knees over toes program", "Peter Feysa - STATE360 Personal Trainer 👊🏻", "1:58"],
+    ["KsHurvHIoI0", "Silver Nuggets: Tibialis Raises", "PK Move", "1:34"]
+  ]
 };
 const planFor = (n) => { const own = PLANS.find((p) => p.n === n); if (own) return own;
   const like = PLANS.filter((p) => p.n > 1 && p.n < n && (n - p.n) % 3 === 0).pop();
@@ -335,6 +814,7 @@ const key = FINISHED ? "" : new URLSearchParams(location.hash.slice(1)).get("k")
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let data = null, edit = false, loadBad = false, open = 0;  // open = the past workout being edited
 try { data = JSON.parse(localStorage.getItem("workouts-last")); } catch (e) {}  // last seen numbers, shown until the fresh ones load
+let marks = {}; try { marks = JSON.parse(localStorage.getItem("workouts-marks") || "{}"); } catch (e) {}  // "move|video id": "good" / "bad"
 let fresh = false;
 // Typed but not confirmed yet: kept on this phone until the database has it.
 let unsent = {}; try { unsent = JSON.parse(localStorage.getItem("workouts-unsent") || "{}"); } catch (e) {}
@@ -498,8 +978,8 @@ function table(p, past, moves = p.moves, check = false) {  // check = stretches:
     if (!how) { more(); return; }
     b.type = "button"; b.setAttribute("aria-expanded", "false");
     const w = t.insertRow(); w.className = "how" + (sub ? " join" : ""); w.hidden = true; const d = w.insertCell(); d.colSpan = cols; d.textContent = how;
-    if (VIDEOS[name]) { const v = el("a", "vid", "▶ Watch how (YouTube)"); v.href = "https://www.youtube.com/watch?v=" + VIDEOS[name];
-      v.target = "_blank"; v.rel = "noopener noreferrer"; v.setAttribute("aria-label", "Watch how to do it on YouTube: " + name); d.append(v); }
+    if (VIDEOS[name]) { const v = el("button", "vid", "▶ Videos"); v.type = "button"; v.setAttribute("aria-label", "Videos: " + name);
+      v.onclick = () => openVids(name); d.append(v); }
     const hk = p.n + "|" + name, show = () => { w.hidden = !hows[hk]; b.setAttribute("aria-expanded", String(!w.hidden)); };
     b.onclick = () => { hows[hk] = w.hidden; show(); }; show(); more();
   });
@@ -569,7 +1049,42 @@ function pastBox(p) {
   b.append(bar); return b;
 }
 const typing = () => document.activeElement && document.activeElement.matches(".did, .day, .chk");
-function take(out) { data = out.workouts; edit = out.edit; loadBad = false; fresh = true; try { localStorage.setItem("workouts-last", JSON.stringify(data)); } catch (e) {} }
+function take(out) { data = out.workouts; edit = out.edit; takeMarks(out.marks); loadBad = false; fresh = true; try { localStorage.setItem("workouts-last", JSON.stringify(data)); } catch (e) {} }
+
+// Videos list (his ask 2026-12-31): the marks are shared by everyone; only the private link can change them.
+let vidsAt = "", vidsOf = "";  // the move whose list is open
+function takeMarks(m) { if (!m) return; marks = m; try { localStorage.setItem("workouts-marks", JSON.stringify(m)); } catch (e) {} if (vidsOf) drawVids(); }
+function openVids(name) { vidsOf = name; $("vidsT").textContent = name; $("vidsE").hidden = true; drawVids(); $("vids").showModal(); $("vids").scrollTop = 0; }
+function drawVids() {
+  const rank = { good: 0, bad: 2 }, was = vidsAt; vidsAt = "";
+  const list = VIDEOS[vidsOf].map((v) => ({ v, m: marks[vidsOf + "|" + v[0]] })).sort((a, b) => (rank[a.m] ?? 1) - (rank[b.m] ?? 1));
+  $("vidsL").replaceChildren(...list.map(({ v: [id, name, by, long], m }) => {
+    const r = el("div", "vrow" + (m === "bad" ? " poor" : "")), a = el("a", "vgo"), i = el("img"), t = el("span");
+    a.href = "https://www.youtube.com/watch?v=" + id; a.target = "_blank"; a.rel = "noopener noreferrer";
+    i.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; i.alt = ""; t.append(el("span", "vname", name), el("span", "vby", `${by} · ${long}`)); a.append(i, t); r.append(a);
+    if (edit) { const box = el("div", "vbtns"); box.append(markBtn(id, name, "good", m), markBtn(id, name, "bad", m)); r.append(box); }
+    else if (m) r.append(el("span", "", m === "good" ? "👍" : "👎"));
+    return r;
+  }));
+  if (was) { const b = [...$("vidsL").querySelectorAll(".vm")].find((x) => x.dataset.v === was); if (b) b.focus({ preventScroll: true }); }
+}
+function markBtn(id, name, value, now) {
+  const on = now === value, b = el("button", "vm " + (value === "good" ? "good" : "poor"), value === "good" ? "👍" : "👎"); b.type = "button"; b.dataset.v = id + value;
+  b.setAttribute("aria-label", `${value === "good" ? "Good" : "Bad"} video: ${name}`); b.setAttribute("aria-pressed", String(on));
+  b.onclick = async () => {
+    const move = vidsOf; vidsAt = b.dataset.v; $("vidsE").hidden = true; $("vidsL").querySelectorAll(".vm").forEach((x) => { x.disabled = true; });
+    try { take(await ask({ action: "mark", move, video: id, value: on ? "" : value })); }
+    catch (e) {
+      $("vidsE").textContent = e.offline ? "No internet. Try again when it's back." : "Not saved. Try again."; $("vidsE").hidden = false; $("vids").scrollTop = 0;
+      if (!e.offline) once({ action: "failed", n: Math.max(...Object.keys(data || { 1: 0 }).map(Number)), note: `Video mark, ${move}: ${e.message}` }, LIMIT).catch(() => {});
+      if (vidsOf) drawVids();
+    }
+  };
+  return b;
+}
+$("vidsX").onclick = () => $("vids").close();
+$("vids").onclose = () => { vidsOf = ""; };
+$("vids").onclick = (e) => { if (e.target === $("vids")) { const q = $("vids").getBoundingClientRect(); if (e.clientY < q.top || e.clientY > q.bottom || e.clientX < q.left || e.clientX > q.right) $("vids").close(); } };  // a tap beside the list closes it
 
 async function load() {
   try { take(await ask({ action: "read" })); if (!typing()) draw(); flush(); }
